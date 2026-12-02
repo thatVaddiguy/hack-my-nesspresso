@@ -1,0 +1,6 @@
+# Optional add-ons in extensions/ (not needed by the hub itself)
+httpx>=0.27            # hub client, notification backends, auth proxy
+fastapi>=0.110         # metrics exporter, scheduler arm endpoint (already a hub dependency)
+uvicorn>=0.29
+paho-mqtt>=2.0         # extensions.mqtt_bridge
+# apprise>=1.7         # optional: extensions.notifier --backend apprise (100+ services, email, ...)
