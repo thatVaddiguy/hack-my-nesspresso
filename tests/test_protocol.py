@@ -108,3 +108,32 @@ def test_brew_transition_logged(tmp_path):
     hub.on_status(brewing)
     kinds = [(k, d) for _, k, d, _ in store.events(0)]
     assert kinds == [("brew", "espresso"), ("tank_empty", None)]
+
+
+def test_live_events_published(tmp_path):
+    import asyncio
+
+    async def go():
+        hub = Hub(SimulatedMachine("expert"), Store(tmp_path / "l.db"), demo=True)
+        hub._loop = asyncio.get_running_loop()
+        q = hub.subscribe()
+        await hub.poll_once()
+        await hub.machine.brew(P.Recipe.ESPRESSO)
+        await asyncio.sleep(0.05)
+        kinds = []
+        while not q.empty():
+            kinds.append(q.get_nowait())
+        hub.unsubscribe(q)
+        return kinds, hub.store.usage(7)
+
+    kinds, usage = asyncio.run(go())
+    assert "state" in kinds and "usage" in kinds
+    assert usage["today"] == 1
+    assert usage["recent"][0]["kind"] == "brew"
+
+
+def test_friendly_errors():
+    from nespresso_hub.ble import friendly_error
+    assert "D-Bus" in friendly_error(FileNotFoundError(2, "No such file or directory"))
+    assert "adapter" in friendly_error(Exception("No Bluetooth adapters found."))
+    assert friendly_error(Exception("weird")) == "weird"

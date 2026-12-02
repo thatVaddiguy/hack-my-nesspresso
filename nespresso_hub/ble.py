@@ -24,6 +24,24 @@ log = logging.getLogger(__name__)
 KEY_FILE = Path(os.environ.get("NESPRESSO_HUB_HOME", Path.home() / ".nespresso_hub")) / "keys.json"
 
 
+def friendly_error(e: Exception) -> str:
+    """Turn low-level Bluetooth failures into something a person can act on."""
+    msg = str(e) or type(e).__name__
+    low = msg.lower()
+    if isinstance(e, FileNotFoundError) or "system_bus_socket" in low or "dbus" in low and "connect" in low:
+        return ("Bluetooth unavailable: can't reach BlueZ over D-Bus. On the host run "
+                "`sudo systemctl enable --now bluetooth`; in Docker mount /run/dbus (see docker-compose.yml).")
+    if "no bluetooth adapters" in low or "org.bluez.error.notready" in low or "not powered" in low:
+        return "No working Bluetooth adapter. Check `bluetoothctl show` and `rfkill unblock bluetooth` on the host."
+    if "no nespresso machine found" in low:
+        return msg
+    if "not found" in low and "device" in low:
+        return "Machine not in range or asleep. Open/close the capsule lever to wake it."
+    if "notpermitted" in low or "insufficient auth" in low or "0x02" in low:
+        return "Machine refused the pairing key. It may be paired to too many devices. See docs/PROTOCOL.md §3."
+    return msg
+
+
 @dataclass
 class Found:
     address: str
@@ -67,21 +85,39 @@ class NespressoBLE:
     only offer read-only basics here.
     """
 
-    def __init__(self, address: str, model_key: str = "next", seed: str | None = None):
+    def __init__(self, address: str = "auto", model_key: str | None = None, seed: str | None = None):
+        """address="auto" scans and picks the strongest Nespresso in range.
+        model_key=None takes the model from the advertisement (falls back to "next")."""
         self.address = address
-        self.model_key = model_key
-        self.model = P.MODELS[model_key]
+        self._forced_model = model_key
+        self.model_key = model_key or "next"
+        self.model = P.MODELS[self.model_key]
         self.seed = seed
         self._client = None
         self._resp: asyncio.Queue[bytes] = asyncio.Queue()
         self.on_status: Callable[[P.Status], None] | None = None
+        self.on_disconnect: Callable[[], None] | None = None
         self._params = b""
 
     # ------------------------------------------------------------ connection
     async def connect(self) -> None:
         from bleak import BleakClient
 
-        self._client = BleakClient(self.address, timeout=20)
+        if self.address.lower() == "auto" or self._forced_model is None:
+            found = await scan(8)
+            match = [f for f in found if self.address.lower() == "auto" or f.address.upper() == self.address.upper()]
+            if not match:
+                raise RuntimeError("No Nespresso machine found over Bluetooth (is it awake and in range?)")
+            if self.address.lower() == "auto":
+                self.address = match[0].address
+                log.info("Auto-selected %s (%s)", match[0].name, match[0].address)
+            if self._forced_model is None:
+                self.model_key = match[0].model_key
+                self.model = P.MODELS[self.model_key]
+                self._forced_model = self.model_key
+
+        self._client = BleakClient(self.address, timeout=20,
+                                   disconnected_callback=lambda _: self.on_disconnect and self.on_disconnect())
         await self._client.connect()
         if self.model.family in (P.Family.VERTUO, P.Family.ORIGINAL):
             await self._authenticate()
@@ -204,12 +240,21 @@ def main() -> None:
     s = sub.add_parser("scan")
     s.add_argument("--timeout", type=float, default=8)
     d = sub.add_parser("dump")
-    d.add_argument("address")
+    d.add_argument("address", nargs="?", default="auto", help="BLE address, or 'auto' (default)")
     d.add_argument("--model", default=None, help=f"one of {list(P.MODELS)}")
     d.add_argument("--seed", help="32-hex pairingKey from your Nespresso account (optional)")
     a = ap.parse_args()
     logging.basicConfig(level=logging.INFO)
 
+    try:
+        _run_cli(a)
+    except KeyboardInterrupt:
+        pass
+    except Exception as e:
+        raise SystemExit(f"✗ {friendly_error(e)}")
+
+
+def _run_cli(a) -> None:
     if a.cmd == "scan":
         found = asyncio.run(scan(a.timeout))
         print(f"{len(found)} Nespresso machine(s) over Bluetooth:")
@@ -219,10 +264,7 @@ def main() -> None:
             print("  none - is Bluetooth on, and is the machine awake (open/close the head)?")
     else:
         async def run():
-            key = a.model
-            if key is None:
-                key = next((f.model_key for f in await scan(5) if f.address.upper() == a.address.upper()), "next")
-            m = NespressoBLE(a.address, key, a.seed)
+            m = NespressoBLE(a.address, a.model, a.seed)
             await m.connect()
             try:
                 print(json.dumps(await m.snapshot(), indent=2))

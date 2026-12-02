@@ -122,4 +122,7 @@ class Store:
             "tank_empty_events": len(self.events(start.timestamp(), ("tank_empty",))),
             "container_full_events": len(self.events(start.timestamp(), ("container_full",))),
             "all_time_logged": len(self.events(0, ("brew",))),
+            "last_brew_ts": self.last("brew"),
+            "recent": [{"ts": t, "kind": k, "detail": d}
+                       for t, k, d, _ in self.events(now - 86400 * 2)][-12:][::-1],
         }

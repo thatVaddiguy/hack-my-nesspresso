@@ -1,7 +1,4 @@
 bleak>=0.22
-zeroconf>=0.130
 fastapi>=0.110
 uvicorn>=0.29
-# tests
-pytest
-httpx
+zeroconf>=0.130

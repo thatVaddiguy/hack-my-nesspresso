@@ -1,0 +1,31 @@
+# Nespresso Hub
+#
+#   cp .env.example .env      # optional: set TZ, machine address, demo mode
+#   docker compose up -d --build
+#   open http://<this-host>:8077  (dashboard)   http://<this-host>:8077/kiosk  (wall display)
+#
+# Bluetooth: the container talks to the HOST's BlueZ daemon over D-Bus, so the host
+# needs `bluetooth` running (default on Raspberry Pi OS) and nothing else.
+services:
+  nespresso-hub:
+    build: .
+    # set NESPRESSO_IMAGE in .env to use the prebuilt multi-arch image instead of building
+    image: ${NESPRESSO_IMAGE:-nespresso-hub:latest}
+    container_name: nespresso-hub
+    restart: unless-stopped
+    # host networking: dashboard reachable on the LAN, and the Wi-Fi scanner can see mDNS/SSDP
+    network_mode: host
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      NESPRESSO_DEMO: ${NESPRESSO_DEMO:-0}
+      NESPRESSO_ADDRESS: ${NESPRESSO_ADDRESS:-auto}
+      NESPRESSO_MODEL: ${NESPRESSO_MODEL:-}
+      NESPRESSO_SEED: ${NESPRESSO_SEED:-}
+      PORT: ${PORT:-8077}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    volumes:
+      - ./data:/data                       # usage.db + keys.json (keep this! pairing slots are limited)
+      - /run/dbus:/run/dbus:ro             # host BlueZ over D-Bus
+    logging:
+      driver: json-file
+      options: { max-size: "5m", max-file: "3" }

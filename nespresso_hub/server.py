@@ -1,29 +1,37 @@
-"""Nespresso Hub: REST API + dashboard.
+"""Nespresso Hub: live REST/SSE API + dashboard.
 
-    python -m nespresso_hub.server --demo                    # simulated Expert, seeded history
-    python -m nespresso_hub.server --address AA:BB:..:FF     # real machine over Bluetooth
-    open http://127.0.0.1:8077
+    python -m nespresso_hub.server --demo            # simulated Expert, seeded + live activity
+    python -m nespresso_hub.server                   # real machine, auto-discovered over Bluetooth
+    python -m nespresso_hub.server --address AA:BB:..:FF --model expert
+
+Every option can also come from the environment (for Docker):
+    NESPRESSO_DEMO=1  NESPRESSO_ADDRESS=auto  NESPRESSO_MODEL=expert  NESPRESSO_SEED=<hex>
+    NESPRESSO_DATA=/data  HOST=0.0.0.0  PORT=8077
+
+Pages: /  (full dashboard)   /kiosk  (full-screen, read-only, for a wall monitor)
 """
 from __future__ import annotations
 
 import argparse
 import asyncio
+import json
 import logging
 import os
 import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException
-from fastapi.responses import FileResponse
+from fastapi import FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, StreamingResponse
 from pydantic import BaseModel, Field
 
 from . import protocol as P
 from .simulator import SimulatedMachine, seed_history
+from .ble import friendly_error
 from .store import Store
 
 log = logging.getLogger("nespresso_hub")
-DASHBOARD = Path(__file__).resolve().parent.parent / "dashboard"
+DASHBOARD = Path(os.environ.get("NESPRESSO_DASHBOARD", Path(__file__).resolve().parent.parent / "dashboard"))
 
 HUB_DEFAULTS = {
     "poll_seconds": 30,
@@ -32,6 +40,8 @@ HUB_DEFAULTS = {
     "container_capacity": 12,
     "tank_capacity_ml": 1100,
 }
+STATUS_LIVE_FIELDS = ("state", "state_code", "water_tank_empty", "descaling_needed",
+                      "capsule_container_full", "cleaning_needed", "error_present", "milk_frother_running")
 
 
 class Hub:
@@ -42,40 +52,103 @@ class Hub:
         self.snapshot: dict | None = None
         self.connected = False
         self.last_error: str | None = None
+        self.updated_at: float | None = None
         self._prev: P.Status | None = None
         self._pending_recipe: tuple[str, float] | None = None
-        self._task: asyncio.Task | None = None
+        self._tasks: list[asyncio.Task] = []
+        self._subs: set[asyncio.Queue] = set()
+        self._loop: asyncio.AbstractEventLoop | None = None
         machine.on_status = self.on_status
+        machine.on_disconnect = self.on_disconnect
 
     def settings(self) -> dict:
         return {k: type(v)(self.store.get(k, v)) for k, v in HUB_DEFAULTS.items()}
 
+    # ---------------------------------------------------------- live events
+    def subscribe(self) -> asyncio.Queue:
+        q: asyncio.Queue = asyncio.Queue(maxsize=64)
+        self._subs.add(q)
+        return q
+
+    def unsubscribe(self, q: asyncio.Queue) -> None:
+        self._subs.discard(q)
+
+    def publish(self, kind: str) -> None:
+        """kind: 'state' (machine/connection changed) or 'usage' (history changed)."""
+        def put():
+            for q in list(self._subs):
+                try:
+                    q.put_nowait(kind)
+                except asyncio.QueueFull:
+                    pass
+        loop = self._loop
+        if loop and loop.is_running():
+            try:
+                if asyncio.get_running_loop() is loop:
+                    return put()
+            except RuntimeError:
+                pass
+            loop.call_soon_threadsafe(put)
+        else:
+            put()
+
+    def state_payload(self) -> dict:
+        return {"demo": self.demo, "connected": self.connected, "error": self.last_error,
+                "updated_at": self.updated_at, "server_time": time.time(),
+                "machine": self.snapshot, "hub": self.settings(),
+                "water_hardness_levels": P.WATER_HARDNESS,
+                "custom_limits": {"coffee_ml": P.CUSTOM_COFFEE_ML, "water_ml": P.CUSTOM_WATER_ML}}
+
+    def usage_payload(self, days: int = 30) -> dict:
+        u = self.store.usage(max(7, min(days, 365)))
+        return {**u, "recommendations": self.recommendations(u)}
+
     # ---------------------------------------------------------- event logic
+    def on_disconnect(self) -> None:
+        self.connected = False
+        self.last_error = "Bluetooth link dropped; reconnecting"
+        self.publish("state")
+
     def on_status(self, st: P.Status) -> None:
         prev = self._prev
         self._prev = st
+        self.updated_at = time.time()
         if self.snapshot:
-            self.snapshot["status"].update({k: getattr(st, k) for k in
-                                            ("state", "state_code", "water_tank_empty", "descaling_needed",
-                                             "capsule_container_full", "error_present")})
+            self.snapshot["status"].update({k: getattr(st, k) for k in STATUS_LIVE_FIELDS})
             self.snapshot["status"]["alerts"] = st.alerts
-        if prev is None:
-            return
-        if st.state == "brewing" and prev.state != "brewing":
-            recipe = "at_machine"
-            if self._pending_recipe and time.time() - self._pending_recipe[1] < 20:
-                recipe = self._pending_recipe[0]
-            self._pending_recipe = None
-            self.store.add("brew", recipe)
-        if st.state == "descaling" and prev.state != "descaling":
-            self.store.add("descale")
-        for attr, kind in (("water_tank_empty", "tank_empty"),
-                           ("capsule_container_full", "container_full"),
-                           ("error_present", "error")):
-            if getattr(st, attr) and not getattr(prev, attr):
-                self.store.add(kind)
+        usage_changed = False
+        if prev is not None:
+            if st.state == "brewing" and prev.state != "brewing":
+                recipe = "at_machine"
+                if self._pending_recipe and time.time() - self._pending_recipe[1] < 20:
+                    recipe = self._pending_recipe[0]
+                self._pending_recipe = None
+                self.store.add("brew", recipe)
+                usage_changed = True
+            if prev.state == "brewing" and st.state != "brewing" and self._loop:
+                # capsule counter has no notify; re-read shortly after a brew finishes
+                self._loop.call_soon_threadsafe(lambda: self._tasks.append(
+                    asyncio.ensure_future(self._delayed_poll(3))))
+            if st.state == "descaling" and prev.state != "descaling":
+                self.store.add("descale")
+                usage_changed = True
+            for attr, kind in (("water_tank_empty", "tank_empty"),
+                               ("capsule_container_full", "container_full"),
+                               ("error_present", "error")):
+                if getattr(st, attr) and not getattr(prev, attr):
+                    self.store.add(kind)
+                    usage_changed = True
+        if prev is None or st != prev:
+            self.publish("state")
+        if usage_changed:
+            self.publish("usage")
+
+    async def _delayed_poll(self, delay: float) -> None:
+        await asyncio.sleep(delay)
+        await self.poll_once()
 
     async def poll_once(self) -> None:
+        was = (self.connected, json.dumps(self.snapshot, sort_keys=True, default=str))
         try:
             if not self.connected:
                 await self.machine.connect()
@@ -83,20 +156,28 @@ class Hub:
             snap = await self.machine.snapshot()
             self.snapshot = snap
             self.last_error = None
+            self.updated_at = time.time()
             s = snap["status"]
-            st = P.Status(**{k: v for k, v in s.items() if k in P.Status.__dataclass_fields__})
-            self.on_status(st)
-            if snap.get("capsule_counter") is not None:
-                self.store.set("last_counter", snap["capsule_counter"])
+            self.on_status(P.Status(**{k: v for k, v in s.items() if k in P.Status.__dataclass_fields__}))
         except Exception as e:  # BLE drops are normal; reconnect next round
-            log.warning("poll failed: %s", e)
-            self.last_error = str(e)
+            self.last_error = friendly_error(e)
+            log.warning("poll failed: %s (%s: %s)", self.last_error, type(e).__name__, e)
             self.connected = False
+            try:
+                await self.machine.disconnect()
+            except Exception:
+                pass
+        if was != (self.connected, json.dumps(self.snapshot, sort_keys=True, default=str)):
+            self.publish("state")
 
     async def run(self) -> None:
+        self._loop = asyncio.get_running_loop()
         while True:
             await self.poll_once()
-            await asyncio.sleep(2 if self.demo else self.settings()["poll_seconds"])
+            delay = 5 if self.demo else self.settings()["poll_seconds"]
+            if not self.connected:
+                delay = min(delay, 15)  # retry sooner while disconnected
+            await asyncio.sleep(delay)
 
     # ---------------------------------------------------------- advice
     def recommendations(self, usage: dict) -> list[dict]:
@@ -145,7 +226,7 @@ class Hub:
             tip("info", "Pre-heat before your first cup",
                 f"Your first cup is usually around {int(h):02d}:{int((h % 1) * 60):02d}. A scheduled wake/brew from "
                 "the hub can have the machine ready.")
-        if not caps.get("brew_over_ble"):
+        if caps and not caps.get("brew_over_ble"):
             tip("info", "This model is monitor-only", "Remote brewing over Bluetooth is not supported on this model; "
                 "status, counters and water hardness still work.")
         return tips
@@ -181,12 +262,18 @@ class HubSettings(BaseModel):
 def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app):
+        hub._loop = asyncio.get_running_loop()
         if start_loop:
-            hub._task = asyncio.create_task(hub.run())
+            hub._tasks.append(asyncio.create_task(hub.run()))
+            if hub.demo and hasattr(hub.machine, "ambient"):
+                hub._tasks.append(asyncio.create_task(hub.machine.ambient()))
         yield
-        if hub._task:
-            hub._task.cancel()
-        await hub.machine.disconnect()
+        for t in hub._tasks:
+            t.cancel()
+        try:
+            await hub.machine.disconnect()
+        except Exception:
+            pass
 
     app = FastAPI(title="Nespresso Hub", lifespan=lifespan)
 
@@ -194,23 +281,55 @@ def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
         if not hub.connected:
             raise HTTPException(503, f"Machine not connected: {hub.last_error or 'connecting'}")
 
+    @app.get("/healthz")
+    async def healthz():
+        return {"ok": True, "connected": hub.connected}
+
     @app.get("/api/state")
     async def state():
-        return {"demo": hub.demo, "connected": hub.connected, "error": hub.last_error,
-                "machine": hub.snapshot, "hub": hub.settings(),
-                "water_hardness_levels": P.WATER_HARDNESS,
-                "custom_limits": {"coffee_ml": P.CUSTOM_COFFEE_ML, "water_ml": P.CUSTOM_WATER_ML}}
+        return hub.state_payload()
 
     @app.get("/api/usage")
     async def usage(days: int = 30):
-        u = hub.store.usage(max(7, min(days, 365)))
-        return {**u, "recommendations": hub.recommendations(u)}
+        return hub.usage_payload(days)
+
+    @app.get("/api/stream")
+    async def stream(request: Request, days: int = 30):
+        """Server-Sent Events: `state` on every machine change, `usage` when history changes."""
+        q = hub.subscribe()
+
+        async def gen():
+            try:
+                yield "retry: 3000\n\n"
+                yield f"event: state\ndata: {json.dumps(hub.state_payload(), default=str)}\n\n"
+                yield f"event: usage\ndata: {json.dumps(hub.usage_payload(days), default=str)}\n\n"
+                while True:
+                    if await request.is_disconnected():
+                        break
+                    try:
+                        kind = await asyncio.wait_for(q.get(), 15)
+                    except asyncio.TimeoutError:
+                        yield f": ping {time.time():.0f}\n\n"
+                        continue
+                    kinds = {kind}
+                    while not q.empty():  # coalesce bursts
+                        kinds.add(q.get_nowait())
+                    if "state" in kinds or "usage" in kinds:
+                        yield f"event: state\ndata: {json.dumps(hub.state_payload(), default=str)}\n\n"
+                    if "usage" in kinds:
+                        yield f"event: usage\ndata: {json.dumps(hub.usage_payload(days), default=str)}\n\n"
+            finally:
+                hub.unsubscribe(q)
+
+        return StreamingResponse(gen(), media_type="text/event-stream",
+                                 headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
 
     @app.post("/api/settings/water_hardness")
     async def set_hardness(body: Hardness):
         need_machine()
         await hub.machine.set_water_hardness(body.level)
         await hub.poll_once()
+        hub.publish("state")
         return {"ok": True, "level": body.level}
 
     @app.post("/api/settings/capsule_counter")
@@ -218,6 +337,7 @@ def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
         need_machine()
         await hub.machine.set_capsule_counter(body.count)
         await hub.poll_once()
+        hub.publish("state")
         return {"ok": True}
 
     @app.post("/api/brew")
@@ -253,6 +373,7 @@ def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
     async def hub_settings(body: HubSettings):
         for k, v in body.model_dump(exclude_none=True).items():
             hub.store.set(k, v)
+        hub.publish("usage")
         return hub.settings()
 
     @app.post("/api/maintenance/{kind}")
@@ -260,6 +381,7 @@ def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
         if kind not in ("descale", "tank_refill", "container_emptied"):
             raise HTTPException(400, "unknown maintenance kind")
         hub.store.add(kind)
+        hub.publish("usage")
         return {"ok": True}
 
     @app.get("/api/discover")
@@ -267,44 +389,62 @@ def create_app(hub: Hub, start_loop: bool = True) -> FastAPI:
         if hub.demo:
             return {"ble": [{"address": hub.machine.address, "name": "Expert_SIMULATED",
                              "model": hub.machine.model.name, "rssi": -48}]}
-        from .ble import scan
         from dataclasses import asdict
+
+        from .ble import scan
         return {"ble": [asdict(f) for f in await scan(6)]}
 
     @app.get("/")
     async def index():
-        return FileResponse(DASHBOARD / "index.html")
+        return FileResponse(DASHBOARD / "index.html", headers={"Cache-Control": "no-cache"})
+
+    @app.get("/kiosk")
+    async def kiosk():
+        return FileResponse(DASHBOARD / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 
 
+def _env_bool(name: str) -> bool:
+    return os.environ.get(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
 def main() -> None:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--demo", action="store_true", help="simulated machine with seeded history")
-    ap.add_argument("--demo-model", default="expert", choices=list(P.MODELS))
-    ap.add_argument("--address", help="BLE address (from `python -m nespresso_hub.ble scan`)")
-    ap.add_argument("--model", default="next", choices=list(P.MODELS))
-    ap.add_argument("--seed", help="32-hex pairingKey from your Nespresso account (optional)")
-    ap.add_argument("--db", default=os.path.expanduser("~/.nespresso_hub/usage.db"))
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", type=int, default=8077)
+    env = os.environ.get
+    data_dir = env("NESPRESSO_DATA", os.path.expanduser("~/.nespresso_hub"))
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--demo", action="store_true", default=_env_bool("NESPRESSO_DEMO"),
+                    help="simulated machine with seeded history and live activity")
+    ap.add_argument("--demo-model", default=env("NESPRESSO_DEMO_MODEL", "expert"), choices=list(P.MODELS))
+    ap.add_argument("--address", default=env("NESPRESSO_ADDRESS", "auto"),
+                    help="BLE address, or 'auto' to pick the nearest machine (default)")
+    ap.add_argument("--model", default=env("NESPRESSO_MODEL") or None, choices=list(P.MODELS),
+                    help="override model detection")
+    ap.add_argument("--seed", default=env("NESPRESSO_SEED") or None,
+                    help="32-hex pairingKey from your Nespresso account (optional)")
+    ap.add_argument("--data", default=data_dir, help="folder for usage.db and keys.json")
+    ap.add_argument("--host", default=env("HOST", "127.0.0.1"))
+    ap.add_argument("--port", type=int, default=int(env("PORT", "8077")))
     a = ap.parse_args()
-    logging.basicConfig(level=logging.INFO)
+    logging.basicConfig(level=env("LOG_LEVEL", "INFO"), format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    os.environ.setdefault("NESPRESSO_HUB_HOME", a.data)
 
     if a.demo:
-        store = Store(a.db.replace("usage.db", "demo.db"))
+        store = Store(Path(a.data) / "demo.db")
         if not store.get("demo_seeded"):
             seed_history(store)
         machine = SimulatedMachine(a.demo_model)
-    elif a.address:
-        from .ble import NespressoBLE
-        store = Store(a.db)
-        machine = NespressoBLE(a.address, a.model, a.seed)
+        log.info("Demo mode: simulated %s", machine.model.name)
     else:
-        ap.error("pass --demo or --address")
+        from . import ble
+        ble.KEY_FILE = Path(a.data) / "keys.json"
+        store = Store(Path(a.data) / "usage.db")
+        machine = ble.NespressoBLE(a.address, a.model, a.seed)
+        log.info("Bluetooth mode: address=%s model=%s", a.address, a.model or "auto-detect")
 
     import uvicorn
-    uvicorn.run(create_app(Hub(machine, store, a.demo)), host=a.host, port=a.port)
+    log.info("Dashboard: http://%s:%d/   Kiosk: http://%s:%d/kiosk", a.host, a.port, a.host, a.port)
+    uvicorn.run(create_app(Hub(machine, store, a.demo)), host=a.host, port=a.port, log_level="warning")
 
 
 if __name__ == "__main__":

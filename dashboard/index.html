@@ -120,6 +120,59 @@ ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-wei
 .legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
 [hidden] { display: none !important; }
 @media (min-width: 1100px) { .wide { grid-column: span 2; } }
+.dot.live { background: var(--good); animation: pulse 2s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
+.updated { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+
+/* ------------------------------------------------------------ kiosk */
+body.kiosk { overflow: hidden; height: 100vh; }
+body.kiosk > header, body.kiosk > nav, body.kiosk > main { display: none; }
+#kiosk { display: none; }
+body.kiosk #kiosk { display: grid; height: 100vh; padding: 2.2vmin 2vw; gap: 1.8vmin 1.4vw;
+  grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+  transition: opacity 2s, transform 1s; }
+#kiosk .card { padding: 2vmin 1.4vw; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+#kiosk .card h2 { font-size: clamp(13px, 1.5vmin, 22px); color: var(--text-secondary); font-weight: 550; margin-bottom: 1vmin; }
+#kiosk .fill { flex: 1; min-height: 0; position: relative; }
+.k-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2vw; }
+.k-top .clock { font-size: clamp(22px, 4.2vmin, 64px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.k-top .date { color: var(--text-secondary); font-size: clamp(13px, 2vmin, 28px); }
+.k-top .chip { font-size: clamp(12px, 1.6vmin, 22px); padding: .5vmin .9vw; }
+.k-status { grid-column: span 2; }
+.k-status .big { font-size: clamp(36px, 9vmin, 140px); font-weight: 700; letter-spacing: -.03em; line-height: 1; display: flex; align-items: center; gap: 1.2vw; }
+.k-status .big .dot { width: 3.2vmin; height: 3.2vmin; }
+.k-status .sub { color: var(--text-secondary); font-size: clamp(14px, 2.3vmin, 32px); margin-top: 1.2vmin; }
+.k-status .alerts { flex-direction: row; flex-wrap: wrap; margin-top: auto; gap: .8vw; }
+.k-status .alert { font-size: clamp(13px, 2vmin, 26px); padding: 1vmin 1vw; }
+.k-status .alert .ico { width: 2.6vmin; height: 2.6vmin; font-size: 1.6vmin; }
+.k-status.brewing { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.k-status.brewing .big { color: var(--accent); }
+.steam { display: inline-flex; gap: .5vmin; align-items: flex-end; height: 6vmin; }
+.steam i { width: .7vmin; border-radius: 99px; background: var(--accent); animation: steam 1.2s ease-in-out infinite; height: 40%; }
+.steam i:nth-child(2) { animation-delay: .2s; } .steam i:nth-child(3) { animation-delay: .4s; }
+@keyframes steam { 0%, 100% { height: 25%; opacity: .5; } 50% { height: 100%; opacity: 1; } }
+.k-today .num { font-size: clamp(56px, 15vmin, 240px); font-weight: 750; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
+.k-today .unit { font-size: clamp(16px, 2.6vmin, 36px); color: var(--text-secondary); }
+.k-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vmin 1vw; align-content: center; flex: 1; }
+.k-stats .v { font-size: clamp(22px, 5vmin, 76px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.k-stats .l { color: var(--text-secondary); font-size: clamp(11px, 1.6vmin, 22px); }
+.k-days { grid-column: span 3; } .k-heat { grid-column: span 2; } .k-recipes { grid-column: span 1; } .k-maint { grid-column: span 1; }
+#kiosk svg text { font-size: clamp(10px, 1.35vmin, 18px); }
+.k-maint .meter { height: 1.4vmin; margin: 1vmin 0 1.6vmin; }
+.k-maint .kv { font-size: clamp(12px, 1.7vmin, 24px); }
+.k-recent { list-style: none; margin: 0; padding: 0; font-size: clamp(12px, 1.7vmin, 24px); }
+.k-recent li { display: flex; justify-content: space-between; gap: 1vw; padding: .5vmin 0; border-bottom: 1px solid var(--border); }
+.k-recent li span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+#kiosk svg { display: block; }
+.k-top .clock, .k-top .date { white-space: nowrap; }
+#kLastCup { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+@media (max-aspect-ratio: 1/1) {
+  body.kiosk #kiosk { grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(5, minmax(0, 1fr)); }
+  .k-status, .k-days, .k-heat { grid-column: 1 / -1 !important; }
+  .k-today, .k-stats-card, .k-recipes, .k-maint { grid-column: span 1 !important; }
+  .k-recent-card { display: none !important; }
+  .k-top .date { display: none; }
+}
 @media (max-width: 520px) { .kpi .value { font-size: 24px; } .two { grid-template-columns: 1fr; } }
 </style>
 </head>
@@ -130,6 +183,8 @@ ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-wei
     <div class="sub" id="machineName">Connecting…</div>
   </div>
   <div class="spacer"></div>
+  <span class="updated" id="updated"></span>
+  <span class="chip" id="liveChip"><span class="dot"></span><span>Connecting</span></span>
   <span class="chip" id="connChip"><span class="dot"></span><span>—</span></span>
   <span class="chip" id="stateChip"><span class="dot"></span><span>—</span></span>
   <button class="chip" id="themeBtn" style="cursor:pointer" aria-label="Toggle theme">◐</button>
@@ -140,7 +195,7 @@ ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-wei
 </nav>
 
 <main>
-  <div class="banner" id="demoBanner" hidden>Demo mode: a simulated Expert with 60 days of generated history. Start the hub with <code>--address</code> to use your real machine.</div>
+  <div class="banner" id="demoBanner" hidden>Demo mode: a simulated Expert with generated history and live activity. Set <code>NESPRESSO_DEMO=0</code> (or run without <code>--demo</code>) to use your real machine.</div>
 
   <!-- ===================================================== USAGE -->
   <section id="tab-usage" role="tabpanel">
@@ -291,6 +346,42 @@ ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-wei
     </div>
   </section>
 </main>
+<!-- ===================================================== KIOSK (/kiosk) -->
+<div id="kiosk" aria-label="Coffee dashboard, wall display">
+  <div class="k-top">
+    <div class="clock" id="kClock">--:--</div>
+    <div class="date" id="kDate"></div>
+    <div class="spacer"></div>
+    <span class="chip" id="kMachine">☕</span>
+    <span class="chip" id="kLive"><span class="dot"></span><span>Connecting</span></span>
+  </div>
+  <div class="card k-status" id="kStatusCard">
+    <h2>Machine</h2>
+    <div class="big" id="kState">—</div>
+    <div class="sub" id="kStateSub"></div>
+    <div class="alerts" id="kAlerts"></div>
+  </div>
+  <div class="card k-today">
+    <h2>Today</h2>
+    <div class="num" id="kToday">–</div>
+    <div class="unit" id="kTodayUnit">cups</div>
+    <div class="sub updated" id="kLastCup" style="margin-top:auto;font-size:clamp(12px,1.8vh,24px)"></div>
+  </div>
+  <div class="card k-stats-card">
+    <h2 id="kStatsTitle">Last 30 days</h2>
+    <div class="k-stats">
+      <div><div class="v" id="kWeek">–</div><div class="l">last 7 days</div></div>
+      <div><div class="v" id="kAvg">–</div><div class="l">avg per day</div></div>
+      <div><div class="v" id="kStreak">–</div><div class="l">day streak</div></div>
+      <div><div class="v" id="kCounter">–</div><div class="l" id="kCounterL">machine counter</div></div>
+    </div>
+  </div>
+  <div class="card k-days"><h2>Cups per day · last 21 days</h2><div class="fill chart" id="kDays"></div></div>
+  <div class="card k-recent-card" style="grid-column: span 1"><h2>Recent</h2><ul class="k-recent" id="kRecent"></ul></div>
+  <div class="card k-heat"><h2>When you drink · 30 days</h2><div class="fill chart" id="kHeat"></div></div>
+  <div class="card k-recipes"><h2>What you brew</h2><div class="fill chart" id="kRecipes"></div></div>
+  <div class="card k-maint"><h2>Descaling</h2><div id="kMaint"></div></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -329,8 +420,9 @@ $$('nav.tabs button').forEach(b => b.onclick = () => {
 
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 2600); }
 
+const BASE = location.pathname.replace(/\/kiosk\/?$/, '').replace(/\/?$/, '/');  // "/", "/kiosk" -> "/"; "/sub/kiosk" -> "/sub/"
 async function api(path, body) {
-  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const r = await fetch(BASE + path.replace(/^\//, ''),body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : r.statusText);
   return j;
@@ -354,8 +446,9 @@ function niceMax(v) { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log1
 // bar with 4px rounded top, square base on the baseline
 function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
 
-function perDayChart(el, rows) {
-  const W = el.clientWidth || 600, H = 210, m = { t: 10, r: 6, b: 24, l: 28 };
+function perDayChart(el, rows, Hset) {
+  const W = el.clientWidth || 600, H = Hset || 210, fs = parseFloat(getComputedStyle(el).fontSize) || 11;
+  const m = { t: 10, r: 6, b: Math.max(24, fs * 1.6), l: Math.max(28, fs * 2.2) };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = niceMax(Math.max(1, ...rows.map(r => r.cups)));
   const step = iw / rows.length, bw = Math.max(2, step - 2);
@@ -381,9 +474,10 @@ function perDayChart(el, rows) {
   el.onmouseleave = () => tt.hide();
 }
 
-function heatChart(el, cells) {
+function heatChart(el, cells, Hfit, legendEl = $('#heatLegend')) {
   const W = el.clientWidth || 400, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const m = { t: 4, r: 4, b: 20, l: 34 }, cw = (W - m.l - m.r) / 24, ch = Math.min(22, Math.max(14, cw * 1.1));
+  const kiosk = !!Hfit, m = { t: 4, r: 4, b: kiosk ? 26 : 20, l: kiosk ? 48 : 34 }, cw = (W - m.l - m.r) / 24;
+  const ch = Hfit ? Math.max(8, (Hfit - m.t - m.b) / 7) : Math.min(22, Math.max(14, cw * 1.1));
   const H = m.t + ch * 7 + m.b;
   const grid = {}; let max = 0;
   cells.forEach(c => { grid[c.weekday + '-' + c.hour] = c.cups; max = Math.max(max, c.cups); });
@@ -391,7 +485,7 @@ function heatChart(el, cells) {
   const color = v => v === 0 ? steps[0] : steps[Math.min(6, 1 + Math.floor((v / max) * 5.999))];
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Heatmap of cups by weekday and hour">`;
   days.forEach((d, wd) => {
-    s += `<text x="${m.l - 6}" y="${m.t + wd * ch + ch / 2 + 4}" text-anchor="end">${d}</text>`;
+    if (ch >= 14 || wd % 2 === 0) s += `<text x="${m.l - 6}" y="${m.t + wd * ch + ch / 2 + 4}" text-anchor="end">${d}</text>`;
     for (let h = 0; h < 24; h++) {
       const v = grid[wd + '-' + h] || 0;
       s += `<rect class="hc" data-v="${v}" data-wd="${wd}" data-h="${h}" x="${m.l + h * cw + 1}" y="${m.t + wd * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${color(v)}"/>`;
@@ -405,19 +499,21 @@ function heatChart(el, cells) {
       tt.show(`${days[r.dataset.wd]} ${String(r.dataset.h).padStart(2, '0')}:00–${String(+r.dataset.h + 1).padStart(2, '0')}:00<br><b>${r.dataset.v}</b> cups`, +r.getAttribute('x') + cw / 2, +r.getAttribute('y')); };
     r.onmouseleave = () => { r.removeAttribute('stroke'); tt.hide(); };
   });
-  $('#heatLegend').innerHTML = `<span>Fewer</span>${steps.map(c => `<i style="background:${c}"></i>`).join('')}<span>More (max ${max})</span>`;
+  if (legendEl) legendEl.innerHTML = `<span>Fewer</span>${steps.map(c => `<i style="background:${c}"></i>`).join('')}<span>More (max ${max})</span>`;
 }
 
-function recipeChart(el, rows) {
+function recipeChart(el, rows, Hfit) {
   if (!rows.length) { el.innerHTML = '<p class="na">No brews logged yet.</p>'; return; }
-  const W = el.clientWidth || 400, rh = 30, m = { l: 92, r: 74 }, H = rows.length * rh + 4;
+  if (Hfit) rows = rows.slice(0, Math.max(3, Math.floor(Hfit / 26)));
+  const W = el.clientWidth || 400, rh = Hfit ? Math.max(22, Math.min(46, Hfit / rows.length)) : 30;
+  const m = { l: Hfit ? Math.min(130, Math.max(W * .42, 64)) : 92, r: Hfit ? Math.min(90, W * .28) : 74 }, H = rows.length * rh + 4;
   const max = Math.max(...rows.map(r => r.cups)), total = rows.reduce((a, r) => a + r.cups, 0);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Brews by recipe">`;
   rows.forEach((r, i) => {
-    const w = Math.max(3, (W - m.l - m.r) * r.cups / max), y = i * rh + 6;
-    s += `<text x="${m.l - 8}" y="${y + 13}" text-anchor="end" style="fill:${css('--text-primary')};font-size:12px">${esc(pretty(r.recipe))}</text>`;
-    s += `<path d="M${m.l},${y}H${m.l + w - 4}Q${m.l + w},${y} ${m.l + w},${y + 4}V${y + 14}Q${m.l + w},${y + 18} ${m.l + w - 4},${y + 18}H${m.l}Z" fill="${css('--series-1')}"/>`;
-    s += `<text x="${m.l + w + 6}" y="${y + 13}">${r.cups} · ${Math.round(r.cups / total * 100)}%</text>`;
+    const bh = Math.round(Math.min(28, rh * .6)), w = Math.max(3, (W - m.l - m.r) * r.cups / max), y = i * rh + (rh - bh) / 2, ty = y + bh / 2 + 4;
+    s += `<text x="${m.l - 8}" y="${ty}" text-anchor="end" style="fill:${css('--text-primary')}${Hfit ? '' : ';font-size:12px'}">${esc(pretty(r.recipe))}</text>`;
+    s += `<path d="M${m.l},${y}H${m.l + w - 4}Q${m.l + w},${y} ${m.l + w},${y + 4}V${y + bh - 4}Q${m.l + w},${y + bh} ${m.l + w - 4},${y + bh}H${m.l}Z" fill="${css('--series-1')}"/>`;
+    s += `<text x="${m.l + w + 6}" y="${ty}">${r.cups} · ${Math.round(r.cups / total * 100)}%</text>`;
   });
   el.innerHTML = s + '</svg>';
 }
@@ -426,7 +522,7 @@ function recipeChart(el, rows) {
 function kpi(label, value, foot) { return `<div class="card kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot || '&nbsp;'}</div></div>`; }
 
 function renderUsage() {
-  if (!USAGE || $('#tab-usage').hidden) return;
+  if (!USAGE || KIOSK || $('#tab-usage').hidden) return;
   const u = USAGE, m = STATE?.machine, hub = STATE?.hub || {};
   const counter = m?.capsule_counter ?? m?.capsule_stock;
   $('#kpis').innerHTML = [
@@ -475,11 +571,14 @@ function renderControls() {
   // alerts
   const a = (st.alerts || []).map(x => alertRow(/descal|error/i.test(x) ? 'critical' : 'warning', x));
   $('#alerts').innerHTML = (a.length ? a.join('') : alertRow('good', 'All good', `State: ${pretty(st.state)}`))
-    + (STATE.error ? alertRow('critical', 'Connection problem', STATE.error) : '');
+    + (STATE?.error ?alertRow('critical', 'Connection problem', STATE.error) : '');
   $('#tips').innerHTML = (USAGE?.recommendations || []).map(t => alertRow(t.level, t.title, t.body)).join('');
 
   // brew
   const supported = caps.recipes || [];
+  const capsKey = JSON.stringify(caps);
+  if (renderControls._caps === capsKey) { finishControls(m, caps); return; }
+  renderControls._caps = capsKey;
   $('#recipes').innerHTML = RECIPES.map(([k, n, ml]) => `<button class="recipe" data-r="${k}" aria-pressed="${k === RECIPE}" ${caps.brew_over_ble && supported.includes(k) ? '' : 'disabled'}>${n}<span class="ml">${ml}</span></button>`).join('');
   $$('#recipes .recipe').forEach(b => b.onclick = () => { RECIPE = b.dataset.r; $$('#recipes .recipe').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $$('#tempSeg button').forEach(b => b.disabled = !caps.temperature);
@@ -489,8 +588,10 @@ function renderControls() {
   $('#customBtn').disabled = !caps.custom_recipe;
   $('#coffeeMl').disabled = $('#waterMl').disabled = !caps.custom_recipe;
   $('#customDesc').textContent = caps.custom_recipe ? 'Coffee volume, then hot water, in one go.' : 'Custom recipes are only available on the Expert.';
+  finishControls(m, caps);
+}
 
-  // settings
+function finishControls(m, caps) {
   $('#hardnessCtl').hidden = !caps.water_hardness;
   $('#counterCtl').hidden = !caps.capsule_counter;
   $('#counterV').textContent = m?.capsule_counter ?? '—';
@@ -521,19 +622,113 @@ function renderHeader() {
   $('#connChip').innerHTML = `<span class="dot ${s?.connected ? 'good' : 'critical'}"></span><span>${s?.connected ? (s.demo ? 'Simulated' : 'Bluetooth connected') : 'Disconnected'}</span>`;
   const st = m?.status, lvl = !st ? '' : st.alerts?.length ? 'warning' : st.state === 'ready' || st.state === 'brewing' ? 'good' : '';
   $('#stateChip').innerHTML = `<span class="dot ${lvl}"></span><span>${st ? pretty(st.state) : '—'}</span>`;
+  $('#liveChip').innerHTML = LIVE ? `<span class="dot live"></span><span>Live</span>` : `<span class="dot warning"></span><span>Reconnecting…</span>`;
 }
 
-async function refresh(full) {
+// ---------------------------------------------------------------- kiosk
+const KIOSK = location.pathname.replace(/\/$/, '').endsWith('/kiosk') || new URLSearchParams(location.search).has('kiosk');
+if (KIOSK) {
+  document.body.classList.add('kiosk');
+  const qp = new URLSearchParams(location.search);
+  if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = qp.get('theme') || 'dark';
+}
+const ago = ts => { if (!ts) return '—'; const s = Math.max(0, Date.now() / 1000 - ts);
+  return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; };
+const KIND = { brew: '☕', descale: '🧪', tank_empty: '💧', container_full: '🗑', error: '⚠', tank_refill: '💧', container_emptied: '🗑' };
+
+function renderKioskState() {
+  if (!KIOSK || !STATE) return;
+  const m = STATE.machine, st = m?.status;
+  $('#kMachine').textContent = m ? `☕ ${m.model}${STATE.demo ? ' · demo' : ''}` : '☕ looking for machine…';
+  const card = $('#kStatusCard'), brewing = st?.state === 'brewing';
+  card.classList.toggle('brewing', brewing);
+  const lvl = !STATE.connected ? 'critical' : st?.alerts?.length ? 'warning' : 'good';
+  $('#kState').innerHTML = !STATE.connected ? `<span class="dot critical"></span>Offline`
+    : brewing ? `<span class="steam"><i></i><i></i><i></i></span>Brewing`
+    : `<span class="dot ${lvl}"></span>${esc(pretty(st?.state))}`;
+  $('#kStateSub').textContent = !STATE.connected ? (STATE.error || 'Connecting over Bluetooth…')
+    : m?.water_hardness != null ? `Water hardness ${STATE.water_hardness_levels[m.water_hardness]} · firmware ${m.info?.firmware ?? '—'}` : '';
+  const alerts = (st?.alerts || []).map(x => alertRow(/descal|error/i.test(x) ? 'critical' : 'warning', x));
+  $('#kAlerts').innerHTML = alerts.length ? alerts.join('') : (STATE.connected ? alertRow('good', 'All good') : '');
+  const counter = m?.capsule_counter ?? m?.capsule_stock;
+  $('#kCounter').textContent = counter ?? '—';
+  $('#kCounterL').textContent = m?.capsule_counter != null ? 'capsules on counter' : 'machine counter';
+}
+
+function renderKioskUsage() {
+  if (!KIOSK || !USAGE) return;
+  const u = USAGE, hub = STATE?.hub || {};
+  $('#kToday').textContent = u.today;
+  $('#kTodayUnit').textContent = u.today === 1 ? 'cup' : 'cups';
+  $('#kStatsTitle').textContent = `Last ${u.days} days`;
+  $('#kWeek').textContent = u.last_7_days;
+  $('#kAvg').textContent = u.avg_per_day.toFixed(1);
+  $('#kStreak').textContent = u.streak_days;
+  const fit = el => el.clientHeight;
+  perDayChart($('#kDays'), u.per_day.slice(-21), fit($('#kDays')));
+  heatChart($('#kHeat'), u.heatmap, fit($('#kHeat')), null);
+  recipeChart($('#kRecipes'), u.recipes, fit($('#kRecipes')));
+  const every = hub.descale_every_cups || 300, since = u.cups_since_descale;
+  const pct = since == null ? 0 : Math.min(100, since / every * 100);
+  const cls = pct >= 100 || STATE?.machine?.status?.descaling_needed ? 'critical' : pct >= 80 ? 'warning' : '';
+  $('#kMaint').innerHTML = `<div class="k-stats" style="grid-template-columns:1fr"><div><div class="v">${since ?? '—'}<span class="l"> / ${every} cups</span></div></div></div>
+    <div class="meter ${cls}"><div style="width:${pct}%"></div></div>
+    <dl class="kv"><dt>Last descale</dt><dd>${u.last_descale_ts ? ago(u.last_descale_ts) : 'not logged'}</dd>
+    <dt>Tank empties</dt><dd>${u.tank_empty_events} / ${u.days}d</dd></dl>`;
+  tickKiosk();
+}
+
+function tickKiosk() {
+  if (!KIOSK) return;
+  const now = new Date();
+  $('#kClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  $('#kDate').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  $('#kLive').innerHTML = LIVE ? `<span class="dot live"></span><span>Live</span>` : `<span class="dot warning"></span><span>Reconnecting…</span>`;
+  if (USAGE) {
+    const last = (USAGE.recent || []).find(e => e.kind === 'brew');
+    $('#kLastCup').textContent = USAGE.last_brew_ts ? `Last cup ${ago(USAGE.last_brew_ts)}${last?.detail ? ' · ' + pretty(last.detail) : ''}` : '';
+    $('#kRecent').innerHTML = (USAGE.recent || []).slice(0, 8).map(e =>
+      `<li><span>${KIND[e.kind] || '•'} ${esc(e.kind === 'brew' ? pretty(e.detail) : pretty(e.kind))}</span><span>${new Date(e.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></li>`).join('')
+      || '<li><span class="na">Nothing yet today</span></li>';
+    const ul = $('#kRecent'), card = ul.closest('.card');   // keep only the rows that fit
+    while (ul.children.length > 1 && ul.getBoundingClientRect().bottom > card.getBoundingClientRect().bottom - 8) ul.lastChild.remove();
+  }
+  // night dimming (23:00–06:00) and a slow 2px drift against burn-in on always-on screens
+  const h = now.getHours(), k = $('#kiosk');
+  k.style.opacity = (h >= 23 || h < 6) ? .35 : 1;
+  const step = Math.floor(now.getTime() / 300000) % 4;
+  k.style.transform = `translate(${[0, 2, 2, 0][step]}px, ${[0, 0, 2, 2][step]}px)`;
+}
+
+// ---------------------------------------------------------------- live data (Server-Sent Events)
+let LIVE = false, ES = null, lastMsg = 0;
+function applyState(s) { STATE = s; lastMsg = Date.now(); renderHeader(); renderControls(); renderKioskState(); }
+function applyUsage(u) { USAGE = u; lastMsg = Date.now(); renderUsage(); renderControls(); renderKioskUsage(); }
+
+function connectStream() {
+  if (ES) ES.close();
+  ES = new EventSource(`${BASE}api/stream?days=${KIOSK ? 30 : DAYS}`);
+  ES.onopen = () => { LIVE = true; renderHeader(); tickKiosk(); };
+  ES.onerror = () => { LIVE = false; renderHeader(); tickKiosk(); };   // EventSource retries by itself
+  ES.addEventListener('state', e => { LIVE = true; applyState(JSON.parse(e.data)); });
+  ES.addEventListener('usage', e => applyUsage(JSON.parse(e.data)));
+}
+
+async function refresh() {  // one-shot fetch: used after actions and as a safety net
   try {
-    STATE = await api('/api/state');
-    if (full) USAGE = await api('/api/usage?days=' + DAYS);
-    renderHeader(); renderControls(); if (full) renderUsage();
+    applyState(await api('api/state'));
+    applyUsage(await api('api/usage?days=' + (KIOSK ? 30 : DAYS)));
   } catch (e) { $('#machineName').textContent = 'Hub unreachable: ' + e.message; }
 }
 
+function tickUpdated() {
+  const el = $('#updated');
+  if (el && STATE?.updated_at) el.textContent = `updated ${ago(STATE.updated_at)}`;
+}
+
 // ---------------------------------------------------------------- actions
-async function act(fn, ok) { try { await fn(); toast(ok); await refresh(true); } catch (e) { toast('⚠ ' + e.message); } }
-$$('#rangeSeg button').forEach(b => b.onclick = async () => { DAYS = +b.dataset.days; $$('#rangeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); await refresh(true); });
+async function act(fn, ok) { try { await fn(); toast(ok); } catch (e) { toast('⚠ ' + e.message); } }
+$$('#rangeSeg button').forEach(b => b.onclick = async () => { DAYS = +b.dataset.days; $$('#rangeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); connectStream(); });
 $$('#tempSeg button').forEach(b => b.onclick = () => { TEMP = b.dataset.t; $$('#tempSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
 $('#brewBtn').onclick = () => act(() => api('/api/brew', { recipe: RECIPE, temperature: TEMP }), `Brewing ${pretty(RECIPE)}…`);
 $('#stopBtn').onclick = () => act(() => api('/api/stop', {}), 'Stop sent');
@@ -544,11 +739,14 @@ $('#counterReset').onclick = () => { $('#counterIn').value = 0; $('#counterBtn')
 $('#hubSave').onclick = () => act(() => api('/api/hub', { poll_seconds: +$('#poll').value, descale_every_cups: +$('#descaleEvery').value, capsule_price: +$('#price').value }), 'Hub settings saved');
 $$('[data-maint]').forEach(b => b.onclick = () => act(() => api('/api/maintenance/' + b.dataset.maint, {}), 'Logged'));
 $('#tableToggle').onclick = () => { const t = $('#perDayTable'), c = $('#perDayChart'); t.hidden = !t.hidden; c.hidden = !t.hidden; $('#tableToggle').textContent = t.hidden ? 'Show table' : 'Show chart'; if (t.hidden) renderUsage(); };
-let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderUsage, 120); });
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderUsage(); renderKioskUsage(); }, 120); });
 
-refresh(true);
-setInterval(() => refresh(false), 3000);
-setInterval(() => refresh(true), 30000);
+connectStream();
+setInterval(() => { tickKiosk(); tickUpdated(); }, 1000);
+// safety net: if the stream has been silent for 45 s (proxy buffering, sleep/wake), fetch and reconnect
+setInterval(() => { if (Date.now() - lastMsg > 45000) { refresh(); connectStream(); } }, 15000);
+// redraw at midnight so "today" rolls over
+setInterval(() => { if (new Date().getHours() === 0 && new Date().getMinutes() === 0) refresh(); }, 60000);
 </script>
 </body>
 </html>

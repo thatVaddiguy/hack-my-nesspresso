@@ -99,6 +99,25 @@ class SimulatedMachine:
         self._emit()
         return {"sent": P.STOP_BREW.hex(), "simulated": True}
 
+    async def ambient(self, every: tuple[float, float] = (45, 120)):
+        """Demo liveliness: someone brews at the machine every minute or two,
+        and the tank occasionally runs dry and gets refilled."""
+        rng = random.Random()
+        while True:
+            await asyncio.sleep(rng.uniform(*every))
+            if self.state != 2:
+                continue
+            self.state = 1  # heating up
+            self._emit()
+            await asyncio.sleep(3)
+            await self._run_brew(rng.uniform(6, 12))
+            if rng.random() < 0.15:
+                self.tank_empty = True
+                self._emit()
+                await asyncio.sleep(rng.uniform(15, 30))
+                self.tank_empty = False
+                self._emit()
+
     async def set_water_hardness(self, level: int):
         P.water_hardness_command(level)
         self.water_hardness = level
