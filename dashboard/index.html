@@ -5,202 +5,539 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nespresso Hub</title>
 <style>
+/* =====================================================================
+   Palette: "garden day" (light) and "night garden" (dark).
+   Flat pastel fields, chunky rounded shapes, soft offset shadows.
+   ===================================================================== */
 :root {
   color-scheme: light;
-  --page: #f6f4f1; --surface-1: #ffffff; --surface-2: #f1eeea; --border: #e4dfd8;
-  --text-primary: #191919; --text-secondary: #666666; --grid: #e7e7e7;
-  --accent: #8a5a2b; --accent-ink: #ffffff;
-  --series-1: #257de0;
-  --seq-0: #f1f4f8; --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #2370cd; --seq-6: #0f4a96;
-  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --info: #257de0;
-  --radius: 14px;
+  --font: ui-rounded, "SF Pro Rounded", "Nunito", "Varela Round", "Quicksand", "Comfortaa", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --page: #e3ead3; --surface-1: #fcf9f1; --surface-2: #f2ede0; --border: #e3dccb;
+  --text-primary: #2c3a2d; --text-secondary: #5a6857; --grid: #e2dccb;
+  --accent: #ef8743; --accent-ink: #34190a; --accent-soft: #fbe0cb;
+  --series-1: #5b8fb9; --series-2: #e0894f;
+  --seq-0: #efeadb; --seq-1: #d9e6c3; --seq-2: #bcd59f; --seq-3: #98c07d; --seq-4: #74a660; --seq-5: #548a47; --seq-6: #386a32;
+  --good: #4c9a4b; --warning: #e7ab33; --serious: #ee8a59; --critical: #d6524a; --info: #5b8fb9;
+  --shadow-c: rgb(64 82 52 / .16);
+  --sky: #f4efdf; --hill-1: #bcd29c; --hill-2: #d3e0b9; --bush: #9fc081; --bush-2: #87ab6b;
+  --path: #efe3c4; --pond: #a8cadf; --fence: #e7dabd; --flower: #fff8ea; --cloud: #fffdf6; --moon: transparent; --star: transparent;
+  --radius: 22px;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
-    --page: #0b0b0b; --surface-1: #191919; --surface-2: #222120; --border: #303030;
-    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030;
-    --accent: #d09a62; --accent-ink: #191919;
-    --series-1: #338ced;
-    --seq-0: #222222; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
-    --info: #338ced;
+    --page: #1b2724; --surface-1: #263632; --surface-2: #2e413c; --border: #3a4f49;
+    --text-primary: #f2ebd9; --text-secondary: #b6c1b0; --grid: #3a4d47;
+    --accent: #f39a5c; --accent-ink: #2b1405; --accent-soft: #4a3a2c;
+    --series-1: #8db9dc; --series-2: #f0a46e;
+    --seq-0: #2d3e3a; --seq-1: #2f5645; --seq-2: #3c7152; --seq-3: #568e5d; --seq-4: #79ab6c; --seq-5: #a3c97f; --seq-6: #d2e7a2;
+    --good: #7cc474; --warning: #f0c35a; --serious: #f3a173; --critical: #ef7a6e; --info: #8db9dc;
+    --shadow-c: rgb(0 0 0 / .28);
+    --sky: #233539; --hill-1: #31503f; --hill-2: #2a4439; --bush: #2a4636; --bush-2: #223b2d;
+    --path: #46503f; --pond: #3a5a6c; --fence: #3e4b45; --flower: #e9dfc4; --cloud: transparent; --moon: #f4ecd2; --star: #f4ecd2;
   }
 }
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --page: #0b0b0b; --surface-1: #191919; --surface-2: #222120; --border: #303030;
-  --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030;
-  --accent: #d09a62; --accent-ink: #191919;
-  --series-1: #338ced;
-  --seq-0: #222222; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
-  --info: #338ced;
+  --page: #1b2724; --surface-1: #263632; --surface-2: #2e413c; --border: #3a4f49;
+  --text-primary: #f2ebd9; --text-secondary: #b6c1b0; --grid: #3a4d47;
+  --accent: #f39a5c; --accent-ink: #2b1405; --accent-soft: #4a3a2c;
+  --series-1: #8db9dc; --series-2: #f0a46e;
+  --seq-0: #2d3e3a; --seq-1: #2f5645; --seq-2: #3c7152; --seq-3: #568e5d; --seq-4: #79ab6c; --seq-5: #a3c97f; --seq-6: #d2e7a2;
+  --good: #7cc474; --warning: #f0c35a; --serious: #f3a173; --critical: #ef7a6e; --info: #8db9dc;
+  --shadow-c: rgb(0 0 0 / .28);
+  --sky: #233539; --hill-1: #31503f; --hill-2: #2a4439; --bush: #2a4636; --bush-2: #223b2d;
+  --path: #46503f; --pond: #3a5a6c; --fence: #3e4b45; --flower: #e9dfc4; --cloud: transparent; --moon: #f4ecd2; --star: #f4ecd2;
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--page); color: var(--text-primary);
-  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
-  padding: 18px max(16px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid var(--border); background: var(--surface-1); }
-header h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
-header .sub { color: var(--text-secondary); font-size: 13px; }
+html { background: var(--page); }
+body { margin: 0; background: var(--page); color: var(--text-primary); font: 15px/1.45 var(--font); -webkit-font-smoothing: antialiased; }
+button { font-family: inherit; }
+h1, h2, h3 { font-weight: 800; letter-spacing: -.01em; }
 .spacer { flex: 1; }
-.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
-  background: var(--surface-2); font-size: 13px; border: 1px solid var(--border); white-space: nowrap; }
-.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+[hidden] { display: none !important; }
+.ico-i { width: 1.15em; height: 1.15em; display: inline-block; vertical-align: -.2em; flex: none; }
+
+/* ------------------------------------------------------------ top bar */
+.topbar { display: flex; align-items: center; gap: 10px; padding: 10px max(16px, calc((100vw - 1180px) / 2));
+  background: var(--sky); position: relative; z-index: 2; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; }
+.brand .mark { width: 32px; height: 32px; border-radius: 11px; background: var(--accent); color: var(--accent-ink);
+  display: grid; place-items: center; box-shadow: 0 3px 0 var(--shadow-c); }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; border: 0;
+  background: var(--surface-1); color: var(--text-primary); font: 600 13px/1.3 var(--font); white-space: nowrap;
+  box-shadow: 0 2px 0 var(--shadow-c); }
+button.chip { cursor: pointer; }
+button.chip:active { transform: translateY(2px); box-shadow: none; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-secondary); flex: none; }
 .dot.good { background: var(--good); } .dot.warning { background: var(--warning); } .dot.critical { background: var(--critical); }
-nav.tabs { display: flex; gap: 4px; padding: 0 max(16px, calc((100vw - 1180px) / 2)); background: var(--surface-1);
-  border-bottom: 1px solid var(--border); }
-nav.tabs button { all: unset; cursor: pointer; padding: 12px 14px; color: var(--text-secondary); font-weight: 550;
-  border-bottom: 2px solid transparent; }
-nav.tabs button[aria-selected="true"] { color: var(--text-primary); border-color: var(--accent); }
-nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
-main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
-.banner { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px;
+.dot.accent { background: var(--accent); }
+.dot.live { background: var(--good); animation: livepulse 2.4s ease-in-out infinite; }
+@keyframes livepulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(.75); } }
+.updated { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+#themeBtn { padding: 6px 9px; }
+
+/* ------------------------------------------------------------ hero */
+.hero { position: relative; overflow: hidden; background: var(--sky); padding: 8px 16px 34px;
+  min-height: calc(100vh - 54px - 52px); display: flex; align-items: center; }
+.garden { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.hero-inner { position: relative; width: 100%; max-width: 1180px; margin: 0 auto; display: grid; gap: 12px 32px;
+  justify-items: center; grid-template-areas: "title" "stage" "status" "stats"; }
+.hero-title { grid-area: title; text-align: center; }
+.hero-title .eyebrow { display: inline-block; font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--text-secondary); }
+.hero-title h1 { margin: 2px 0 2px; font-size: clamp(28px, 5.2vw, 50px); line-height: 1.05; letter-spacing: -.02em; }
+.hero-title .sub { color: var(--text-secondary); font-size: 14px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stage { grid-area: stage; position: relative; height: min(54vh, 470px); aspect-ratio: 26 / 30; max-width: 82vw; }
+.hero-status { grid-area: status; display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; max-width: 380px; }
+.status-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 18px 9px 14px; border-radius: 99px;
+  background: var(--surface-1); font-weight: 800; font-size: 19px; box-shadow: 0 3px 0 var(--shadow-c); }
+.status-pill .dot { width: 13px; height: 13px; }
+.status-pill.brewing { background: var(--accent); color: var(--accent-ink); }
+.status-pill.brewing .dot { background: var(--accent-ink); }
+.status-line { margin: 0; color: var(--text-secondary); font-size: 15px; }
+.hero-flags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.flag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 11px; border-radius: 99px; font-size: 13px; font-weight: 700;
+  background: var(--accent-soft); color: var(--text-primary); }
+.flag.critical { background: color-mix(in srgb, var(--critical) 22%, var(--surface-1)); }
+.flag.good { background: color-mix(in srgb, var(--good) 20%, var(--surface-1)); }
+.hero-stats { grid-area: stats; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 420px; }
+.bubble { background: var(--surface-1); border-radius: 20px; padding: 10px 12px; text-align: center; box-shadow: 0 3px 0 var(--shadow-c); min-width: 0; }
+.bubble .ic { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; margin: 0 auto 2px; background: var(--accent-soft); color: var(--accent); }
+.bubble .ic.blue { background: color-mix(in srgb, var(--series-1) 22%, var(--surface-1)); color: var(--series-1); }
+.bubble .ic.green { background: color-mix(in srgb, var(--good) 20%, var(--surface-1)); color: var(--good); }
+.bubble .v { font-size: 26px; font-weight: 800; line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bubble .v.small { font-size: 17px; line-height: 1.5; }
+.bubble .l { color: var(--text-secondary); font-size: 12px; font-weight: 600; }
+.pop { animation: pop .6s cubic-bezier(.3, 1.8, .5, 1); }
+@keyframes pop { 0% { transform: scale(1); } 35% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.scroll-hint { position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%); color: var(--text-secondary); font-size: 12px; font-weight: 700;
+  display: flex; flex-direction: column; align-items: center; text-decoration: none; }
+.scroll-hint svg { animation: nudge 2.4s ease-in-out infinite; }
+@keyframes nudge { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+@media (min-width: 900px) {
+  .hero-inner { grid-template-columns: 1fr auto 1fr; grid-template-areas: "title title title" "status stage stats"; align-items: center; }
+  .hero-status { justify-self: end; align-items: flex-end; text-align: right; background: var(--surface-1); padding: 18px 20px; border-radius: 26px;
+    box-shadow: 0 4px 0 var(--shadow-c); max-width: 330px; }
+  .hero-status .status-pill { box-shadow: none; background: var(--surface-2); }
+  .hero-status .status-pill.brewing { background: var(--accent); }
+  .hero-status .hero-flags { justify-content: flex-end; }
+  .hero-stats { justify-self: start; grid-template-columns: 1fr; max-width: 190px; }
+  .bubble { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 12px; text-align: left; padding: 12px 16px; }
+  .bubble .ic { grid-row: span 2; margin: 0; width: 40px; height: 40px; }
+}
+@media (max-width: 520px) {
+  .hero { min-height: 0; padding-bottom: 24px; }
+  .scroll-hint { display: none; }
+  .stage { height: min(40vh, 320px); }
+  .status-pill { font-size: 17px; }
+  .bubble .v { font-size: 22px; }
+}
+
+/* speech bubble + confetti, shared by hero and kiosk */
+.speech { position: absolute; left: 76%; top: 0; z-index: 3; width: max-content; max-width: 12em; padding: .5em .85em; border-radius: 18px;
+  background: var(--surface-1); color: var(--text-primary); font-weight: 700; font-size: 14px; line-height: 1.25;
+  box-shadow: 0 3px 0 var(--shadow-c); opacity: 0; transform: scale(.5) translateY(14px); transform-origin: 0% 100%;
+  transition: opacity .18s, transform .32s cubic-bezier(.3, 1.7, .5, 1); pointer-events: none; }
+.speech::after { content: ""; position: absolute; left: 12px; bottom: -9px; width: 18px; height: 18px; background: inherit;
+  border-radius: 0 0 0 18px; clip-path: polygon(0 0, 100% 0, 0 100%); }
+.speech.show { opacity: 1; transform: none; }
+@media (max-width: 520px) { .speech { left: 52%; font-size: 13px; max-width: 10.5em; top: -2%; } }
+.confetti { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.bean { position: absolute; left: 50%; top: 74%; width: 13px; height: 9px; border-radius: 50%; background: #7b4a29; opacity: 0;
+  animation: bean 1.5s cubic-bezier(.15, .7, .35, 1) forwards; }
+.bean::after { content: ""; position: absolute; left: 2px; right: 2px; top: 4px; height: 1.5px; border-radius: 2px; background: #c8915c; }
+.bean.flake { width: 9px; height: 9px; border-radius: 3px; }
+.bean.flake::after { display: none; }
+@keyframes bean {
+  0% { opacity: 1; transform: translate(-50%, -50%) scale(.3) rotate(0); }
+  55% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx) * 1.2), calc(-50% + var(--dy) + 90px)) scale(.9) rotate(calc(var(--r) * 2)); }
+}
+.plus1 { position: absolute; left: 50%; top: 3%; z-index: 5; padding: .35em .8em; border-radius: 99px; background: var(--accent); color: var(--accent-ink);
+  font-weight: 800; font-size: 18px; white-space: nowrap; pointer-events: none; animation: plus1 2s cubic-bezier(.3, 1.6, .5, 1) forwards; }
+@keyframes plus1 { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.4); } 18% { opacity: 1; transform: translate(-50%, -10px) scale(1.1); }
+  30% { transform: translate(-50%, -14px) scale(1); } 80% { opacity: 1; transform: translate(-50%, -30px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -50px) scale(.9); } }
+
+/* ------------------------------------------------------------ the character */
+.buddy { position: relative; width: 100%; height: 100%; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
+.buddy:focus-visible { outline: 3px dashed var(--accent); outline-offset: 4px; border-radius: 28px; }
+.b-hop, .b-mood, .b-breathe { position: absolute; inset: 0; transform-origin: 50% 93%; }
+.b-breathe { will-change: transform; animation: breathe 3.6s ease-in-out infinite; }
+.buddy svg { width: 100%; height: 100%; display: block; overflow: visible; }
+.b-shadow { position: absolute; left: 15%; width: 70%; bottom: 3.4%; height: 6.5%; border-radius: 50%; background: var(--shadow-c); }
+@keyframes breathe { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.022, .978); } }
+@keyframes breathe-deep { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(1.04, .955); } }
+@keyframes shiver { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-1.6%, 0) rotate(-.6deg); } 75% { transform: translate(1.6%, 0) rotate(.6deg); } }
+@keyframes wobble { 0%, 100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+@keyframes itch { 0%, 70%, 100% { transform: none; } 74% { transform: rotate(-3deg) translateX(-1%); } 78% { transform: rotate(3deg) translateX(1%); }
+  82% { transform: rotate(-3deg); } 86% { transform: rotate(2.5deg); } 90% { transform: rotate(-1.5deg); } }
+@keyframes bloat { 0%, 78%, 100% { transform: scale(1.08, .96); } 84% { transform: scale(1.02, 1.07) translateY(-4%); } 90% { transform: scale(1.11, .93); } }
+@keyframes droop { 0%, 100% { transform: scale(1.02, .965) rotate(-1deg); } 50% { transform: scale(1.03, .95) rotate(1deg); } }
+@keyframes slumpb { 0%, 100% { transform: scale(1.03, .93); } 50% { transform: scale(1.045, .915); } }
+@keyframes hop { 0% { transform: none; } 15% { transform: scale(1.1, .88); } 45% { transform: translateY(-16%) scale(.94, 1.08); }
+  70% { transform: translateY(0) scale(1.08, .9); } 85% { transform: scale(.98, 1.03); } 100% { transform: none; } }
+@keyframes boop { 0% { transform: none; } 25% { transform: scale(1.16, .82); } 55% { transform: scale(.93, 1.09); } 80% { transform: scale(1.03, .97); } 100% { transform: none; } }
+@keyframes wiggle { 0%, 100% { transform: none; } 20% { transform: rotate(-6deg); } 45% { transform: rotate(6deg); } 70% { transform: rotate(-3deg); } 85% { transform: rotate(2deg); } }
+@keyframes shadowhop { 0%, 100% { transform: none; opacity: 1; } 45% { transform: scale(.7); opacity: .5; } }
+.b-hop.hop { animation: hop .95s cubic-bezier(.3, .7, .4, 1); }
+.b-hop.boop { animation: boop .5s ease-out; }
+.b-hop.wiggle { animation: wiggle .9s ease-in-out; }
+.buddy.hopping .b-shadow { animation: shadowhop .95s cubic-bezier(.3, .7, .4, 1); }
+.buddy[data-mood=heating] .b-mood { animation: shiver .18s linear infinite; }
+.buddy[data-mood=brewing] .b-breathe { animation-duration: 1.6s; }
+.buddy[data-mood=error] .b-mood { animation: wobble 1.7s ease-in-out infinite; }
+.buddy[data-mood=descale] .b-mood { animation: itch 4.4s ease-in-out infinite; }
+.buddy[data-mood=full] .b-breathe { animation: bloat 3.8s ease-in-out infinite; transform: scale(1.08, .96); }
+.buddy[data-mood=thirsty] .b-breathe { animation: droop 4.6s ease-in-out infinite; transform: scale(1.02, .965); }
+.buddy[data-mood=asleep] .b-breathe { animation: breathe-deep 5.6s ease-in-out infinite; }
+.buddy[data-mood=offline] .b-mood { transform: rotate(-6deg) translateY(1.5%); }
+.buddy[data-mood=offline] .b-breathe { animation: slumpb 6s ease-in-out infinite; transform: scale(1.03, .93); }
+
+/* body variants and colours (SVG) */
+.buddy { --b-body: #8fb4cb; --b-dk: #6f97b1; --b-panel: #fcf5e6; --b-ink: #2b3430; --b-cheek: #f2927e; --b-metal: #cfc7b6;
+  --b-bay: #44515a; --b-foot: #55707f; --b-cup: #fffaf0; --b-coffee: #77462a; --b-crema: #c88b55; --b-water: #8cc4e2;
+  --b-tank: #d6e9f2; --b-tongue: #ec7f72; --b-pop: #ef8743; --b-steam: #fffaf0; --b-crust: #e9dcbe; }
+.buddy.vertuo { --b-body: #efa478; --b-dk: #d6865a; --b-foot: #a65f3d; --b-pop: #5b8fb9; }
+.v-only { display: none; } .buddy.vertuo .v-only { display: inline; } .buddy.vertuo .o-only { display: none; }
+.b-shell { fill: var(--b-body); } .b-dk { fill: var(--b-dk); } .b-panel { fill: var(--b-panel); } .b-ink { fill: var(--b-ink); }
+.b-stroke { fill: none; stroke: var(--b-ink); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.b-metal { fill: var(--b-metal); } .b-bay { fill: var(--b-bay); } .b-foot { fill: var(--b-foot); } .b-cup { fill: var(--b-cup); }
+.b-pop { fill: var(--b-pop); } .b-tongue { fill: var(--b-tongue); } .b-coffee { fill: var(--b-coffee); } .b-crema { fill: var(--b-crema); }
+.b-white { fill: #fff; } .b-hl { fill: #fff; opacity: .9; }
+.b-tank-g { fill: var(--b-tank); } .b-water { fill: var(--b-water); }
+.buddy text { font-family: var(--font); font-weight: 800; fill: var(--text-primary); }
+
+/* face: eyes */
+.pupil { transform: translate(var(--gx, 0px), var(--gy, 0px)); transition: transform .35s cubic-bezier(.3, 1.5, .5, 1); }
+.lid { fill: var(--b-panel); transform-box: fill-box; transform-origin: 50% 0; transform: scaleY(var(--lid, 0)); transition: transform .09s ease-out; }
+.buddy.blink .lid { transform: scaleY(1); }
+.closed-s, .closed-f, .spiral, .mouth, .ex, .brow { display: none; }
+.cheek { fill: var(--b-cheek); opacity: .55; transform-box: fill-box; transform-origin: center; transition: transform .3s, opacity .3s; }
+.brow { fill: none; stroke: var(--b-ink); stroke-width: 4; stroke-linecap: round; transform-box: fill-box; transform-origin: center; }
+
+/* mood → face mapping */
+.buddy[data-mood=ready] .m-smile, .buddy[data-mood=busy] .m-tongue, .buddy[data-mood=heating] .m-grit,
+.buddy[data-mood=brewing] .m-tongue, .buddy[data-mood=thirsty] .m-pant, .buddy[data-mood=full] .m-puff,
+.buddy[data-mood=descale] .m-wavy, .buddy[data-mood=asleep] .m-snore, .buddy[data-mood=offline] .m-flat,
+.buddy[data-mood=error] .m-wavy { display: inline; }
+.buddy[data-mood=heating] { --lid: .36; } .buddy[data-mood=brewing] { --lid: .3; } .buddy[data-mood=busy] { --lid: .2; }
+.buddy[data-mood=descale] { --lid: .42; } .buddy[data-mood=full] { --lid: .48; } .buddy[data-mood=thirsty] { --lid: .34; }
+.buddy[data-mood=brewing] .pupil { transform: translate(0px, 5px); }
+.buddy[data-mood=thirsty] .pupil { transform: translate(0px, 3px); }
+.buddy[data-mood=heating] .brow, .buddy[data-mood=brewing] .brow, .buddy[data-mood=descale] .brow,
+.buddy[data-mood=thirsty] .brow, .buddy[data-mood=full] .brow { display: inline; }
+.buddy[data-mood=heating] .brow.l, .buddy[data-mood=brewing] .brow.l { transform: translateY(5px) rotate(12deg); }
+.buddy[data-mood=heating] .brow.r, .buddy[data-mood=brewing] .brow.r { transform: translateY(5px) rotate(-12deg); }
+.buddy[data-mood=descale] .brow.l { transform: translateY(7px) rotate(22deg); }
+.buddy[data-mood=descale] .brow.r { transform: translateY(7px) rotate(-22deg); }
+.buddy[data-mood=thirsty] .brow.l { transform: translateY(4px) rotate(-16deg); }
+.buddy[data-mood=thirsty] .brow.r { transform: translateY(4px) rotate(16deg); }
+.buddy[data-mood=full] .brow.l { transform: translateY(-2px) rotate(-8deg); }
+.buddy[data-mood=full] .brow.r { transform: translateY(-2px) rotate(8deg); }
+.buddy[data-mood=full] .cheek { transform: scale(1.9); opacity: .85; }
+.buddy[data-mood=asleep] .eye-w, .buddy[data-mood=asleep] .pupil, .buddy[data-mood=asleep] .lid,
+.buddy[data-mood=offline] .eye-w, .buddy[data-mood=offline] .pupil, .buddy[data-mood=offline] .lid { display: none; }
+.buddy[data-mood=asleep] .closed-s, .buddy[data-mood=offline] .closed-f { display: inline; }
+.buddy[data-mood=error] .pupil, .buddy[data-mood=error] .lid { display: none; }
+.buddy[data-mood=error] .spiral { display: inline; }
+.buddy[data-mood=offline] .cheek, .buddy[data-mood=error] .cheek { opacity: .2; }
+.spiral { fill: none; stroke: var(--b-ink); stroke-width: 2.6; stroke-linecap: round; transform-box: fill-box; transform-origin: center; animation: spin 1.3s linear infinite; }
+.eye.r .spiral { animation-direction: reverse; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.m-snore { transform-box: fill-box; transform-origin: center; animation: snore 5.6s ease-in-out infinite; }
+@keyframes snore { 0%, 100% { transform: scale(.7); } 50% { transform: scale(1.15); } }
+.m-pant .b-tongue { transform-box: fill-box; transform-origin: 50% 0; animation: pant .5s ease-in-out infinite; }
+@keyframes pant { 0%, 100% { transform: scaleY(.8); } 50% { transform: scaleY(1.12); } }
+
+/* mood extras */
+.buddy[data-mood=asleep] .ex-zzz, .buddy[data-mood=asleep] .ex-cap,
+.buddy[data-mood=heating] .ex-glow, .buddy[data-mood=heating] .ex-heat, .buddy[data-mood=heating] .ex-sweat,
+.buddy[data-mood=brewing] .ex-stream, .buddy[data-mood=brewing] .ex-steam, .buddy.fresh .ex-steam,
+.buddy[data-mood=thirsty] .ex-sweat, .buddy[data-mood=thirsty] .ex-drip,
+.buddy[data-mood=descale] .ex-bubbles, .buddy[data-mood=descale] .ex-crust, .buddy[data-mood=busy] .ex-bubbles,
+.buddy[data-mood=full] .ex-hiccup, .buddy[data-mood=error] .ex-stars,
+.buddy[data-mood=offline] .ex-search, .buddy[data-mood=offline] .ex-plug,
+.buddy.whistle .ex-note { display: inline; }
+.buddy[data-mood=thirsty] .b-water { transform: scaleY(.03); }
+.b-water { transform-box: fill-box; transform-origin: 50% 100%; transition: transform .8s; }
+.ex-glow circle { animation: glow 1.6s ease-in-out infinite; }
+@keyframes glow { 0%, 100% { opacity: .35; } 50% { opacity: .9; } }
+.ex-heat path { opacity: .7; animation: heat 1.4s ease-in-out infinite; }
+.ex-heat path:nth-child(2) { animation-delay: -.45s; } .ex-heat path:nth-child(3) { animation-delay: -.9s; }
+@keyframes heat { 0% { transform: translateY(6px); opacity: 0; } 50% { opacity: .8; } 100% { transform: translateY(-10px); opacity: 0; } }
+.ex-sweat path { animation: sweat 1.8s ease-in infinite; }
+@keyframes sweat { 0% { transform: translateY(-3px); opacity: 0; } 20% { opacity: 1; } 100% { transform: translateY(12px); opacity: 0; } }
+/* cup fill: translated coffee inside a clip */
+.cup-fill { transform: translateY(32px); }
+.buddy[data-mood=brewing] .cup-fill { transform: translateY(16px); animation: fill 9s ease-out forwards; }
+.buddy.mock[data-mood=brewing] .cup-fill { animation: fill 6s ease-in-out infinite; }
+.buddy.fresh .cup-fill { transform: translateY(5px); }
+@keyframes fill { from { transform: translateY(32px); } to { transform: translateY(5px); } }
+.ex-stream .stream { opacity: .95; animation: flick .3s steps(2) infinite; }
+@keyframes flick { 50% { opacity: .75; } }
+.ex-stream .drop { animation: drop .55s linear infinite; }
+.ex-stream .drop:nth-child(3) { animation-delay: -.18s; } .ex-stream .drop:nth-child(4) { animation-delay: -.36s; }
+@keyframes drop { from { transform: translateY(0); opacity: 1; } to { transform: translateY(20px); opacity: .3; } }
+.ex-steam path { fill: none; stroke: var(--b-steam); stroke-width: 3; stroke-linecap: round; opacity: .7; animation: steam 2.6s ease-out infinite; }
+.ex-steam path:nth-child(2) { animation-delay: -.9s; }
+.buddy[data-mood=brewing] .ex-steam path:nth-child(3) { display: none; } .ex-steam path:nth-child(3) { animation-delay: -1.7s; }
+@keyframes steam { 0% { transform: translateY(6px); opacity: 0; } 30% { opacity: .85; } 100% { transform: translateY(-16px); opacity: 0; } }
+.ex-zzz text { opacity: .85; animation: zzz 3.6s ease-out infinite; }
+.ex-zzz text:nth-child(2) { animation-delay: -1.2s; } .ex-zzz text:nth-child(3) { animation-delay: -2.4s; }
+@keyframes zzz { 0% { transform: translate(0, 10px) scale(.6); opacity: 0; } 25% { opacity: .9; } 100% { transform: translate(16px, -28px) scale(1.15); opacity: 0; } }
+.ex-zzz text { transform-box: fill-box; transform-origin: center; }
+.ex-cap .pom { transform-box: fill-box; transform-origin: 50% 0; animation: sway 5.6s ease-in-out infinite; }
+@keyframes sway { 0%, 100% { transform: rotate(-8deg); } 50% { transform: rotate(10deg); } }
+.ex-bubbles circle { fill: var(--b-tank); stroke: var(--b-water); stroke-width: 2; opacity: .8; animation: bubble 3.4s ease-in infinite; }
+.ex-bubbles circle:nth-child(2) { animation-delay: -.7s; } .ex-bubbles circle:nth-child(3) { animation-delay: -1.4s; }
+.ex-bubbles circle:nth-child(4) { animation-delay: -2.1s; } .ex-bubbles circle:nth-child(5) { animation-delay: -2.8s; }
+@keyframes bubble { 0% { transform: translateY(10px) scale(.5); opacity: 0; } 25% { opacity: .9; } 90% { opacity: .8; } 100% { transform: translateY(-46px) scale(1.1); opacity: 0; } }
+.ex-bubbles circle { transform-box: fill-box; transform-origin: center; }
+.ex-crust circle { fill: var(--b-crust); opacity: .95; }
+.ex-hiccup .cap { animation: hiccup 3.8s ease-in-out infinite; }
+@keyframes hiccup { 0%, 80%, 100% { transform: translateY(18px); opacity: 0; } 86% { transform: translateY(-16px) rotate(-14deg); opacity: 1; } 94% { transform: translateY(6px) rotate(10deg); opacity: 1; } }
+.ex-hiccup .cap { transform-box: fill-box; transform-origin: center; }
+.ex-stars g { animation: orbit 2.4s linear infinite; }
+.ex-stars g:nth-child(2) { animation-delay: -.8s; } .ex-stars g:nth-child(3) { animation-delay: -1.6s; }
+@keyframes orbit { 0% { transform: translate(-58px, 0); } 25% { transform: translate(0, 12px) scale(1.2); } 50% { transform: translate(58px, 0); }
+  75% { transform: translate(0, -10px) scale(.75); } 100% { transform: translate(-58px, 0); } }
+.ex-stars path { fill: var(--b-pop); }
+.ex-search .arc { fill: none; stroke: var(--text-primary); stroke-width: 3.5; stroke-linecap: round; opacity: .2; animation: arc 2.2s ease-in-out infinite; }
+.ex-search .arc:nth-child(2) { animation-delay: .3s; } .ex-search .arc:nth-child(3) { animation-delay: .6s; }
+@keyframes arc { 0%, 100% { opacity: .15; } 30% { opacity: .85; } }
+.ex-search text { animation: bob 2.2s ease-in-out infinite; }
+@keyframes bob { 0%, 100% { transform: translateY(0) rotate(-8deg); } 50% { transform: translateY(-6px) rotate(8deg); } }
+.ex-search text { transform-box: fill-box; transform-origin: center; }
+.ex-plug .plug { transform-box: fill-box; transform-origin: 100% 50%; animation: twitch 3.2s ease-in-out infinite; }
+@keyframes twitch { 0%, 70%, 100% { transform: rotate(0); } 76% { transform: rotate(-12deg); } 84% { transform: rotate(8deg); } 90% { transform: rotate(-4deg); } }
+.ex-note path { fill: var(--b-ink); animation: note 1.6s ease-out forwards; }
+@keyframes note { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 20% { opacity: 1; } 100% { transform: translate(22px, -34px) rotate(20deg); opacity: 0; } }
+.ex-drip .d { animation: tankdrip 2.4s ease-in infinite; }
+@keyframes tankdrip { 0%, 40% { transform: translateY(0) scale(0); opacity: 0; } 50% { transform: translateY(0) scale(1); opacity: 1; } 100% { transform: translateY(26px) scale(1); opacity: 0; } }
+.ex-drip .d { transform-box: fill-box; transform-origin: 50% 0; }
+
+/* paused when the tab is hidden; calm when reduced motion is requested */
+.paused *, .paused *::before, .paused *::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  .buddy[data-mood=brewing] .cup-fill { transform: translateY(14px); }
+  .ex-zzz text:nth-child(2) { transform: translate(10px, -14px); } .ex-zzz text:nth-child(3) { transform: translate(20px, -28px); }
+  .ex-steam path { opacity: .6; } .ex-hiccup .cap { opacity: 0; } .ex-stars g:nth-child(1) { transform: translate(-40px, 0); }
+  .ex-stars g:nth-child(3) { transform: translate(40px, 4px); } .bean { display: none; }
+  .plus1 { opacity: 1; transform: translate(-50%, -20px); }
+}
+
+/* ------------------------------------------------------------ tabs + main */
+nav.tabs { position: sticky; top: 0; z-index: 6; display: flex; gap: 6px; padding: 8px max(16px, calc((100vw - 1180px) / 2));
+  background: var(--page); }
+nav.tabs button { all: unset; cursor: pointer; padding: 8px 16px; border-radius: 99px; color: var(--text-secondary); font-weight: 800; font-size: 15px; }
+nav.tabs button:hover { background: var(--surface-2); }
+nav.tabs button[aria-selected="true"] { color: var(--accent-ink); background: var(--accent); box-shadow: 0 3px 0 var(--shadow-c); }
+nav.tabs button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+main { max-width: 1180px; margin: 0 auto; padding: 12px 16px 70px; }
+.banner { background: var(--surface-1); border: 2px dashed var(--border); border-radius: 16px; padding: 10px 14px;
   font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
 .grid { display: grid; gap: 16px; }
-.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
 .two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
-.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
-.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card { background: var(--surface-1); border-radius: var(--radius); padding: 18px 20px; min-width: 0; box-shadow: 0 4px 0 var(--shadow-c); }
+.card h2 { font-size: 17px; margin: 0 0 2px; display: flex; align-items: center; gap: 8px; }
 .card .desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
-.kpi .label { color: var(--text-secondary); font-size: 13px; }
-.kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi { position: relative; overflow: hidden; }
+.kpi .label { color: var(--text-secondary); font-size: 13px; font-weight: 700; display: flex; align-items: center; gap: 6px; }
+.kpi .label .ico-i { color: var(--accent); }
+.kpi .value { font-size: 32px; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 .kpi .foot { color: var(--text-secondary); font-size: 12px; }
-.row-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.kpi::after { content: ""; position: absolute; right: -22px; top: -22px; width: 74px; height: 74px; border-radius: 50%; background: var(--surface-2); z-index: 0; }
+.kpi > * { position: relative; z-index: 1; }
+.row-head { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
 .row-head .spacer { flex: 1; }
-.seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; border: 1px solid var(--border); }
-.seg button { all: unset; cursor: pointer; padding: 5px 11px; border-radius: 7px; font-size: 13px; color: var(--text-secondary); }
-.seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 99px; padding: 4px; gap: 2px; }
+.seg button { all: unset; cursor: pointer; padding: 5px 13px; border-radius: 99px; font-size: 13px; font-weight: 700; color: var(--text-secondary); }
+.seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 2px 0 var(--shadow-c); }
 .seg button:disabled { opacity: .4; cursor: not-allowed; }
-.seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+.seg button:focus-visible, .btn:focus-visible, .recipe:focus-visible, .link:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-family: var(--font); }
+svg text.val { fill: var(--text-primary); font-weight: 800; }
 .chart { position: relative; width: 100%; }
-.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
-  border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .14); white-space: nowrap;
-  opacity: 0; transition: opacity .08s; z-index: 5; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border-radius: 12px; padding: 6px 10px; font-size: 12px;
+  box-shadow: 0 3px 0 var(--shadow-c), 0 0 0 2px var(--border); white-space: nowrap; opacity: 0; transition: opacity .08s; z-index: 5; }
 .tooltip b { font-variant-numeric: tabular-nums; }
-.link { all: unset; cursor: pointer; color: var(--text-secondary); font-size: 12px; text-decoration: underline; }
+.link { all: unset; cursor: pointer; color: var(--text-secondary); font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 99px; background: var(--surface-2); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
-th { color: var(--text-secondary); font-weight: 500; }
-.meter { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
-.meter > div { height: 100%; border-radius: 99px; background: var(--series-1); }
+td, th { text-align: left; padding: 6px 4px; border-bottom: 2px dotted var(--border); }
+th { color: var(--text-secondary); font-weight: 700; }
+.meter { height: 14px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
+.meter > div { height: 100%; border-radius: 99px; background: var(--series-1); min-width: 14px; }
 .meter.warning > div { background: var(--warning); } .meter.critical > div { background: var(--critical); }
 .kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13px; }
-.kv dt { color: var(--text-secondary); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.kv dt { color: var(--text-secondary); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; font-weight: 600; }
 .alerts { display: flex; flex-direction: column; gap: 8px; }
-.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
-.alert .ico { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
-.alert.critical .ico { background: var(--critical); } .alert.warning .ico { background: var(--warning); color: #0b0b0b; }
-.alert.info .ico { background: var(--info); } .alert.good .ico { background: var(--good); }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 16px; background: var(--surface-2); font-size: 14px; }
+.alert .ico { width: 24px; height: 24px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 13px; font-weight: 800; color: #fff; }
+.alert.critical .ico { background: var(--critical); } .alert.warning .ico { background: var(--warning); color: #2b1d05; }
+.alert.info .ico { background: var(--info); color: var(--surface-1); } .alert.good .ico { background: var(--good); color: var(--surface-1); }
 .alert small { display: block; color: var(--text-secondary); font-size: 13px; }
-.control { padding: 12px 0; border-top: 1px solid var(--border); }
+.control { padding: 12px 0; border-top: 2px dotted var(--border); }
 .control:first-of-type { border-top: 0; padding-top: 4px; }
-.control label, .control .lbl { display: flex; justify-content: space-between; gap: 12px; font-weight: 550; font-size: 14px; margin-bottom: 8px; }
-.control .val { color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+.control label, .control .lbl { display: flex; justify-content: space-between; gap: 12px; font-weight: 700; font-size: 14px; margin-bottom: 8px; }
+.control .val { color: var(--text-secondary); font-weight: 600; font-variant-numeric: tabular-nums; }
 .control .help { color: var(--text-secondary); font-size: 12px; margin-top: 6px; }
-input[type=range] { width: 100%; accent-color: var(--accent); }
-input[type=number] { width: 110px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font: inherit; }
-.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); padding: 0 2px; }
-.btn { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 14px;
-  background: var(--accent); color: var(--accent-ink); text-align: center; }
-.btn.ghost { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 22px; }
+input[type=number] { width: 110px; padding: 7px 10px; border-radius: 12px; border: 2px solid var(--border); background: var(--surface-1); color: var(--text-primary); font: inherit; }
+.ticks { display: flex; justify-content: space-between; gap: 4px; font-size: 11px; color: var(--text-secondary); padding: 0 2px; }
+.btn { all: unset; cursor: pointer; padding: 9px 18px; border-radius: 99px; font-weight: 800; font-size: 14px;
+  background: var(--accent); color: var(--accent-ink); text-align: center; box-shadow: 0 3px 0 color-mix(in srgb, var(--accent) 55%, #000); }
+.btn:active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.btn.ghost { background: var(--surface-2); color: var(--text-primary); box-shadow: 0 3px 0 var(--shadow-c); }
 .btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
-.recipe { all: unset; cursor: pointer; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; font-size: 13px; background: var(--surface-2); }
-.recipe[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface-1); }
+.btns { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+.recipe { all: unset; cursor: pointer; border-radius: 16px; padding: 10px 8px; text-align: center; font-size: 13px; font-weight: 700; background: var(--surface-2); }
+.recipe .rc { display: block; margin: 0 auto 4px; width: 30px; height: 30px; color: var(--series-1); }
+.recipe[aria-pressed="true"] { background: var(--accent-soft); box-shadow: inset 0 0 0 2px var(--accent); }
+.recipe[aria-pressed="true"] .rc { color: var(--accent); }
 .recipe:disabled { opacity: .4; cursor: not-allowed; }
-.recipe .ml { display: block; color: var(--text-secondary); font-size: 11px; }
+.recipe .ml { display: block; color: var(--text-secondary); font-size: 11px; font-weight: 600; }
 .na { color: var(--text-secondary); font-size: 12px; font-style: italic; }
+.empty { display: flex; align-items: center; gap: 12px; padding: 18px 6px; color: var(--text-secondary); font-size: 13px; }
+.empty svg { width: 46px; height: 46px; flex: none; }
+.empty b { display: block; color: var(--text-primary); font-size: 14px; }
 ul.plain { margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; }
-ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-weight: 550; }
-.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text-primary); color: var(--page);
-  padding: 9px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100vw - 32px); }
-.legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
-.legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
-[hidden] { display: none !important; }
+ul.plain li { margin: 5px 0; } ul.plain b { color: var(--text-primary); font-weight: 700; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translate(-50%, 20px); background: var(--text-primary); color: var(--page);
+  padding: 10px 18px; border-radius: 99px; font-size: 14px; font-weight: 700; opacity: 0; transition: opacity .2s, transform .3s cubic-bezier(.3, 1.6, .5, 1);
+  pointer-events: none; max-width: calc(100vw - 32px); z-index: 20; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); flex-wrap: wrap; }
+.legend i { width: 14px; height: 10px; border-radius: 4px; display: inline-block; }
 @media (min-width: 1100px) { .wide { grid-column: span 2; } }
-.dot.live { background: var(--good); animation: pulse 2s infinite; }
-@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--good) 60%, transparent); } 70% { box-shadow: 0 0 0 7px transparent; } 100% { box-shadow: 0 0 0 0 transparent; } }
-.updated { color: var(--text-secondary); font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (max-width: 520px) { .kpi .value { font-size: 26px; } .two { grid-template-columns: 1fr; } .kpis { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { padding: 16px; } .topbar .updated { display: none; } }
 
 /* ------------------------------------------------------------ kiosk */
 body.kiosk { overflow: hidden; height: 100vh; }
-body.kiosk > header, body.kiosk > nav, body.kiosk > main { display: none; }
+body.kiosk > header, body.kiosk > nav, body.kiosk > main, body.kiosk > .hero { display: none; }
 #kiosk { display: none; }
-body.kiosk #kiosk { display: grid; height: 100vh; padding: 2.2vmin 2vw; gap: 1.8vmin 1.4vw;
-  grid-template-columns: 1fr 1fr 1fr 1fr; grid-template-rows: auto minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1fr);
+body.kiosk #kiosk { display: grid; height: 100vh; padding: 2vmin 1.8vw; gap: 1.8vmin 1.3vw;
+  grid-template-columns: 1.15fr 1.15fr 1fr 1fr; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
   transition: opacity 2s, transform 1s; }
-#kiosk .card { padding: 2vmin 1.4vw; display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
-#kiosk .card h2 { font-size: clamp(13px, 1.5vmin, 22px); color: var(--text-secondary); font-weight: 550; margin-bottom: 1vmin; }
+#kiosk .card { padding: 1.9vmin 1.3vw; display: flex; flex-direction: column; min-height: 0; overflow: hidden; border-radius: clamp(14px, 2.4vmin, 32px); box-shadow: 0 .45vmin 0 var(--shadow-c); }
+#kiosk .card h2 { font-size: clamp(12px, 1.6vmin, 22px); color: var(--text-secondary); font-weight: 800; margin-bottom: .8vmin; }
+#kiosk .card h2 .ico-i { color: var(--accent); }
 #kiosk .fill { flex: 1; min-height: 0; position: relative; }
-.k-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2vw; }
-.k-top .clock { font-size: clamp(22px, 4.2vmin, 64px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
-.k-top .date { color: var(--text-secondary); font-size: clamp(13px, 2vmin, 28px); }
-.k-top .chip { font-size: clamp(12px, 1.6vmin, 22px); padding: .5vmin .9vw; }
-.k-status { grid-column: span 2; }
-.k-status .big { font-size: clamp(36px, 9vmin, 140px); font-weight: 700; letter-spacing: -.03em; line-height: 1; display: flex; align-items: center; gap: 1.2vw; }
-.k-status .big .dot { width: 3.2vmin; height: 3.2vmin; }
-.k-status .sub { color: var(--text-secondary); font-size: clamp(14px, 2.3vmin, 32px); margin-top: 1.2vmin; }
-.k-status .alerts { flex-direction: row; flex-wrap: wrap; margin-top: auto; gap: .8vw; }
-.k-status .alert { font-size: clamp(13px, 2vmin, 26px); padding: 1vmin 1vw; }
-.k-status .alert .ico { width: 2.6vmin; height: 2.6vmin; font-size: 1.6vmin; }
-.k-status.brewing { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.k-top { grid-column: 1 / -1; display: flex; align-items: center; gap: 1.2vw; min-width: 0; }
+.k-top .clock { font-size: clamp(22px, 4.4vmin, 66px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1; }
+.k-top .date { color: var(--text-secondary); font-size: clamp(13px, 2.1vmin, 28px); font-weight: 700; }
+.k-top .chip { font-size: clamp(12px, 1.7vmin, 22px); padding: .6vmin 1vw; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.k-status { grid-column: 1 / 3; grid-row: 2 / 4; position: relative; background: var(--sky) !important; }
+.k-status.brewing { box-shadow: inset 0 0 0 .5vmin var(--accent), 0 .45vmin 0 var(--shadow-c) !important; }
+.k-hero { position: relative; flex: 1; min-height: 0; display: flex; align-items: center; gap: 2vw; }
+.k-stage { position: relative; height: 92%; aspect-ratio: 26 / 30; flex: none; max-width: 55%; }
+.k-side { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.2vmin; align-self: stretch; justify-content: center; }
+.k-side .model { font-size: clamp(12px, 1.9vmin, 26px); color: var(--text-secondary); font-weight: 800; letter-spacing: .06em; text-transform: uppercase;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-side .big { font-size: clamp(26px, 7vmin, 110px); font-weight: 800; letter-spacing: -.03em; line-height: 1; display: flex; align-items: center; gap: 1vw; overflow-wrap: anywhere; }
+.k-side .big .dot { width: 2.8vmin; height: 2.8vmin; }
 .k-status.brewing .big { color: var(--accent); }
-.steam { display: inline-flex; gap: .5vmin; align-items: flex-end; height: 6vmin; }
-.steam i { width: .7vmin; border-radius: 99px; background: var(--accent); animation: steam 1.2s ease-in-out infinite; height: 40%; }
-.steam i:nth-child(2) { animation-delay: .2s; } .steam i:nth-child(3) { animation-delay: .4s; }
-@keyframes steam { 0%, 100% { height: 25%; opacity: .5; } 50% { height: 100%; opacity: 1; } }
-.k-today .num { font-size: clamp(56px, 15vmin, 240px); font-weight: 750; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; }
-.k-today .unit { font-size: clamp(16px, 2.6vmin, 36px); color: var(--text-secondary); }
-.k-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4vmin 1vw; align-content: center; flex: 1; }
-.k-stats .v { font-size: clamp(22px, 5vmin, 76px); font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
-.k-stats .l { color: var(--text-secondary); font-size: clamp(11px, 1.6vmin, 22px); }
-.k-days { grid-column: span 3; } .k-heat { grid-column: span 2; } .k-recipes { grid-column: span 1; } .k-maint { grid-column: span 1; }
-#kiosk svg text { font-size: clamp(10px, 1.35vmin, 18px); }
-.k-maint .meter { height: 1.4vmin; margin: 1vmin 0 1.6vmin; }
-.k-maint .kv { font-size: clamp(12px, 1.7vmin, 24px); }
-.k-recent { list-style: none; margin: 0; padding: 0; font-size: clamp(12px, 1.7vmin, 24px); }
-.k-recent li { display: flex; justify-content: space-between; gap: 1vw; padding: .5vmin 0; border-bottom: 1px solid var(--border); }
+.k-side .sub { color: var(--text-secondary); font-size: clamp(13px, 2.2vmin, 30px); font-weight: 600; }
+.k-side .alerts { flex-direction: row; flex-wrap: wrap; gap: .7vw; }
+.k-side .alert { font-size: clamp(12px, 1.9vmin, 24px); padding: .8vmin 1vw; background: var(--surface-1); font-weight: 700; }
+.k-side .alert .ico { width: 2.6vmin; height: 2.6vmin; font-size: 1.6vmin; min-width: 16px; min-height: 16px; }
+.k-recent-wrap { margin-top: 1vmin; background: var(--surface-1); border-radius: 2vmin; padding: 1.2vmin 1vw; min-height: 0; overflow: hidden; }
+.k-recent-wrap h3 { margin: 0 0 .4vmin; font-size: clamp(11px, 1.5vmin, 20px); color: var(--text-secondary); }
+.k-recent { list-style: none; margin: 0; padding: 0; font-size: clamp(12px, 1.8vmin, 24px); font-weight: 600; }
+.k-recent li { display: flex; justify-content: space-between; align-items: center; gap: 1vw; padding: .45vmin 0; border-bottom: 2px dotted var(--border); }
+.k-recent li:last-child { border-bottom: 0; }
+.k-recent li span:first-child { display: flex; align-items: center; gap: .6vw; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.k-recent li span:first-child .ico-i { color: var(--accent); }
 .k-recent li span:last-child { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
-#kiosk svg { display: block; }
+.k-today { grid-column: 3; grid-row: 2; }
+.k-stats-card { grid-column: 4; grid-row: 2; }
+.k-days { grid-column: 3 / 5; grid-row: 3; }
+.k-heat { grid-column: 1 / 3; grid-row: 4; }
+.k-recipes { grid-column: 3; grid-row: 4; }
+.k-maint { grid-column: 4; grid-row: 4; }
+.k-today .num { font-size: clamp(48px, 14vmin, 230px); font-weight: 800; letter-spacing: -.04em; line-height: .9; font-variant-numeric: tabular-nums; color: var(--accent); display: inline-block; transform-origin: 20% 70%; }
+.k-today .unit { font-size: clamp(14px, 2.6vmin, 36px); color: var(--text-secondary); font-weight: 700; }
+.k-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .8vmin 1vw; align-content: center; flex: 1; }
+.k-stats .v { font-size: clamp(20px, 4.8vmin, 74px); font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; line-height: 1.05; }
+.k-stats .l { color: var(--text-secondary); font-size: clamp(11px, 1.6vmin, 22px); font-weight: 600; }
+#kiosk svg text { font-size: clamp(10px, 1.4vmin, 18px); }
+#kiosk .chart > svg { display: block; }
+.k-maint .meter { height: 1.8vmin; min-height: 8px; margin: .8vmin 0 1.4vmin; }
+.k-maint .kv { font-size: clamp(11px, 1.7vmin, 24px); }
 .k-top .clock, .k-top .date { white-space: nowrap; }
 #kLastCup { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#kiosk .speech { font-size: clamp(12px, 2vmin, 26px); left: calc(100% + 1vw); top: 0; max-width: min(16em, 24vw); transform-origin: 0 50%; }
+#kiosk .speech::after { left: -8px; bottom: auto; top: 50%; margin-top: -9px; border-radius: 0; clip-path: polygon(100% 0, 100% 100%, 0 50%); }
+.k-side { padding-top: calc(clamp(12px, 2vmin, 26px) * 3.4); }
+.k-status .garden .moon { display: none; }
+#kiosk .plus1 { font-size: clamp(14px, 2.6vmin, 34px); }
+#kiosk .bean { width: 1.6vmin; height: 1.1vmin; min-width: 10px; min-height: 7px; }
+@media (max-height: 620px) and (min-aspect-ratio: 1/1) { .k-recent-wrap { display: none; } }
 @media (max-aspect-ratio: 1/1) {
-  body.kiosk #kiosk { grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(5, minmax(0, 1fr)); }
-  .k-status, .k-days, .k-heat { grid-column: 1 / -1 !important; }
-  .k-today, .k-stats-card, .k-recipes, .k-maint { grid-column: span 1 !important; }
-  .k-recent-card { display: none !important; }
+  body.kiosk #kiosk { grid-template-columns: 1fr 1fr; grid-template-rows: auto minmax(0, 1.9fr) repeat(4, minmax(0, 1fr)); }
+  .k-status { grid-column: 1 / -1; grid-row: 2; }
+  .k-today { grid-column: 1; grid-row: 3; } .k-stats-card { grid-column: 2; grid-row: 3; }
+  .k-days { grid-column: 1 / -1; grid-row: 4; } .k-heat { grid-column: 1 / -1; grid-row: 5; }
+  .k-recipes { grid-column: 1; grid-row: 6; } .k-maint { grid-column: 2; grid-row: 6; }
   .k-top .date { display: none; }
+  .k-side .big { font-size: clamp(26px, 6vmin, 110px); }
 }
-@media (max-width: 520px) { .kpi .value { font-size: 24px; } .two { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1>☕ Nespresso Hub</h1>
-    <div class="sub" id="machineName">Connecting…</div>
-  </div>
+<header class="topbar">
+  <div class="brand"><span class="mark" aria-hidden="true"><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-cup"/></svg></span>Nespresso Hub</div>
   <div class="spacer"></div>
   <span class="updated" id="updated"></span>
   <span class="chip" id="liveChip"><span class="dot"></span><span>Connecting</span></span>
-  <span class="chip" id="connChip"><span class="dot"></span><span>—</span></span>
-  <span class="chip" id="stateChip"><span class="dot"></span><span>—</span></span>
-  <button class="chip" id="themeBtn" style="cursor:pointer" aria-label="Toggle theme">◐</button>
+  <button class="chip" id="themeBtn" aria-label="Toggle light or dark theme"><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-moon"/></svg></button>
 </header>
-<nav class="tabs" role="tablist">
+
+<!-- ===================================================== HERO (/) -->
+<section class="hero" id="hero" aria-label="Your coffee machine">
+  <svg class="garden" data-garden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+  <div class="hero-inner">
+    <div class="hero-title">
+      <span class="eyebrow" id="heroEyebrow">Your coffee machine</span>
+      <h1 id="heroModel">Looking for your machine…</h1>
+      <div class="sub" id="machineName">Connecting…</div>
+    </div>
+    <div class="stage" id="stage">
+      <div class="speech" id="speech" aria-hidden="true"></div>
+      <div id="buddyHost" style="height:100%"></div>
+      <div class="confetti" id="confetti"></div>
+    </div>
+    <div class="hero-status">
+      <div class="status-pill" id="stateChip" role="status"><span class="dot"></span><span>Connecting</span></div>
+      <p class="status-line" id="statusLine">Saying hello to the hub…</p>
+      <div class="hero-flags" id="heroFlags"></div>
+      <span class="chip" id="connChip"><span class="dot"></span><span>—</span></span>
+    </div>
+    <div class="hero-stats">
+      <div class="bubble"><div class="ic"><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-cup"/></svg></div><div class="v" id="hToday">–</div><div class="l" id="hTodayL">cups today</div></div>
+      <div class="bubble"><div class="ic green"><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-flame"/></svg></div><div class="v" id="hStreak">–</div><div class="l">day streak</div></div>
+      <div class="bubble"><div class="ic blue"><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-clock"/></svg></div><div class="v small" id="hLast">–</div><div class="l">last cup</div></div>
+    </div>
+  </div>
+  <a class="scroll-hint" href="#tabs">stats &amp; controls<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+</section>
+
+<nav class="tabs" role="tablist" id="tabs">
   <button role="tab" aria-selected="true" data-tab="usage">Usage</button>
   <button role="tab" aria-selected="false" data-tab="controls">Controls &amp; settings</button>
 </nav>
 
 <main>
-  <div class="banner" id="demoBanner" hidden>Demo mode: a simulated Expert with generated history and live activity. Set <code>NESPRESSO_DEMO=0</code> (or run without <code>--demo</code>) to use your real machine.</div>
+  <div class="banner" id="demoBanner" hidden>Demo mode: a simulated machine with generated history and live activity. Set <code>NESPRESSO_DEMO=0</code> (or run without <code>--demo</code>) to use your real machine.</div>
 
   <!-- ===================================================== USAGE -->
   <section id="tab-usage" role="tabpanel">
     <div class="row-head" style="margin-bottom:12px">
-      <h2 style="margin:0;font-size:17px">Your coffee</h2>
+      <h2 style="margin:0;font-size:20px">Your coffee</h2>
       <div class="spacer"></div>
       <div class="seg" id="rangeSeg">
         <button data-days="7">7d</button><button data-days="30" aria-pressed="true">30d</button><button data-days="90">90d</button>
@@ -210,29 +547,31 @@ body.kiosk #kiosk { display: grid; height: 100vh; padding: 2.2vmin 2vw; gap: 1.8
 
     <div class="grid two" style="margin-top:16px">
       <div class="card" style="grid-column: 1 / -1">
-        <div class="row-head"><h2>Cups per day</h2><div class="spacer"></div><button class="link" id="tableToggle">Show table</button></div>
+        <div class="row-head"><h2><svg class="ico-i" viewBox="0 0 24 24" style="color:var(--series-1)"><use href="#i-chart"/></svg>Cups per day</h2><div class="spacer"></div>
+          <div class="legend"><i style="background:var(--series-1)"></i>cups <i style="background:var(--accent)"></i>today</div>
+          <button class="link" id="tableToggle">Show table</button></div>
         <p class="desc" id="perDayDesc">Every brew the hub sees, including ones started at the machine.</p>
         <div class="chart" id="perDayChart"></div>
         <div id="perDayTable" hidden></div>
       </div>
       <div class="card wide">
-        <h2>When you drink</h2>
+        <h2><svg class="ico-i" viewBox="0 0 24 24" style="color:var(--good)"><use href="#i-clock"/></svg>When you drink</h2>
         <p class="desc">Cups by weekday and hour.</p>
         <div class="chart" id="heatChart"></div>
         <div class="legend" id="heatLegend" style="margin-top:8px"></div>
       </div>
       <div class="card">
-        <h2>What you brew</h2>
+        <h2><svg class="ico-i" viewBox="0 0 24 24" style="color:var(--series-2)"><use href="#i-cup"/></svg>What you brew</h2>
         <p class="desc">“At machine” = started with the machine's own buttons, so the recipe isn't known.</p>
         <div class="chart" id="recipeChart"></div>
       </div>
       <div class="card">
-        <h2>Maintenance</h2>
+        <h2><svg class="ico-i" viewBox="0 0 24 24" style="color:var(--series-1)"><use href="#i-flask"/></svg>Maintenance</h2>
         <p class="desc">From the machine's status flags plus the hub's event log.</p>
         <div id="maint"></div>
       </div>
       <div class="card wide">
-        <h2>Machine</h2>
+        <h2><svg class="ico-i" viewBox="0 0 24 24" style="color:var(--text-secondary)"><use href="#i-info"/></svg>Machine</h2>
         <p class="desc">Read over Bluetooth.</p>
         <dl class="kv" id="machineInfo"></dl>
       </div>
@@ -346,26 +685,38 @@ body.kiosk #kiosk { display: grid; height: 100vh; padding: 2.2vmin 2vw; gap: 1.8
     </div>
   </section>
 </main>
+
 <!-- ===================================================== KIOSK (/kiosk) -->
 <div id="kiosk" aria-label="Coffee dashboard, wall display">
   <div class="k-top">
     <div class="clock" id="kClock">--:--</div>
     <div class="date" id="kDate"></div>
     <div class="spacer"></div>
-    <span class="chip" id="kMachine">☕</span>
+    <span class="chip" id="kMachine">looking for machine…</span>
     <span class="chip" id="kLive"><span class="dot"></span><span>Connecting</span></span>
   </div>
   <div class="card k-status" id="kStatusCard">
-    <h2>Machine</h2>
-    <div class="big" id="kState">—</div>
-    <div class="sub" id="kStateSub"></div>
-    <div class="alerts" id="kAlerts"></div>
+    <svg class="garden" data-garden viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+    <div class="k-hero">
+      <div class="k-stage">
+        <div class="speech" id="kSpeech" aria-hidden="true"></div>
+        <div id="kBuddyHost" style="height:100%"></div>
+        <div class="confetti" id="kConfetti"></div>
+      </div>
+      <div class="k-side">
+        <div class="model" id="kModel">Machine</div>
+        <div class="big" id="kState" role="status">—</div>
+        <div class="sub" id="kStateSub"></div>
+        <div class="alerts" id="kAlerts"></div>
+        <div class="k-recent-wrap" id="kRecentWrap"><h3>Recent</h3><ul class="k-recent" id="kRecent"></ul></div>
+      </div>
+    </div>
   </div>
   <div class="card k-today">
-    <h2>Today</h2>
-    <div class="num" id="kToday">–</div>
+    <h2><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-cup"/></svg>Today</h2>
+    <div><span class="num" id="kToday">–</span></div>
     <div class="unit" id="kTodayUnit">cups</div>
-    <div class="sub updated" id="kLastCup" style="margin-top:auto;font-size:clamp(12px,1.8vh,24px)"></div>
+    <div class="sub updated" id="kLastCup" style="margin-top:auto;font-size:clamp(12px,1.8vmin,24px)"></div>
   </div>
   <div class="card k-stats-card">
     <h2 id="kStatsTitle">Last 30 days</h2>
@@ -376,38 +727,74 @@ body.kiosk #kiosk { display: grid; height: 100vh; padding: 2.2vmin 2vw; gap: 1.8
       <div><div class="v" id="kCounter">–</div><div class="l" id="kCounterL">machine counter</div></div>
     </div>
   </div>
-  <div class="card k-days"><h2>Cups per day · last 21 days</h2><div class="fill chart" id="kDays"></div></div>
-  <div class="card k-recent-card" style="grid-column: span 1"><h2>Recent</h2><ul class="k-recent" id="kRecent"></ul></div>
-  <div class="card k-heat"><h2>When you drink · 30 days</h2><div class="fill chart" id="kHeat"></div></div>
+  <div class="card k-days"><h2><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-chart"/></svg>Cups per day · last 21 days · today in orange</h2><div class="fill chart" id="kDays"></div></div>
+  <div class="card k-heat"><h2><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-clock"/></svg>When you drink · 30 days</h2><div class="fill chart" id="kHeat"></div></div>
   <div class="card k-recipes"><h2>What you brew</h2><div class="fill chart" id="kRecipes"></div></div>
-  <div class="card k-maint"><h2>Descaling</h2><div id="kMaint"></div></div>
+  <div class="card k-maint"><h2><svg class="ico-i" viewBox="0 0 24 24"><use href="#i-flask"/></svg>Descaling</h2><div id="kMaint"></div></div>
 </div>
 <div class="toast" id="toast" role="status"></div>
+
+<!-- hand-drawn-ish icon set (rounded, currentColor) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M4.5 10h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z" fill="currentColor"/><path d="M16.5 11.5h1.2a2.6 2.6 0 0 1 0 5.2h-1.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M8.5 3.5c-1 1.2 1 2.1 0 3.6M12.5 3.5c-1 1.2 1 2.1 0 3.6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3.2c3.2 4.1 6 7.2 6 10.8a6 6 0 0 1-12 0c0-3.6 2.8-6.7 6-10.8z" fill="currentColor"/></symbol>
+  <symbol id="i-bin" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="3.4" rx="1.7" fill="currentColor"/><path d="M6 9.5h12l-1.1 9.2a2 2 0 0 1-2 1.8H9.1a2 2 0 0 1-2-1.8z" fill="currentColor"/><path d="M10 3.5h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9.5 3.5h5M10.5 3.8v5.6L5.6 17.6a2.1 2.1 0 0 0 1.8 3.1h9.2a2.1 2.1 0 0 0 1.8-3.1l-4.9-8.2V3.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M7.8 15h8.4l1.5 2.8a1 1 0 0 1-.9 1.5H7.2a1 1 0 0 1-.9-1.5z" fill="currentColor"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.3a2 2 0 0 1 3.4 0l7.2 12.6a2 2 0 0 1-1.7 3H4.8a2 2 0 0 1-1.7-3z" fill="currentColor"/><path d="M12 9v4.5" stroke="var(--surface-1)" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16.8" r="1.3" fill="var(--surface-1)"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.8c.6 3.2 5.6 5.6 5.6 10.8a5.6 5.6 0 0 1-11.2 0c0-2.4 1.2-4 2.4-5 .1 1.6.9 2.7 2 3.1-.5-3.4.4-6.6 1.2-8.9z" fill="currentColor"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><rect x="4" y="11" width="4" height="9" rx="2" fill="currentColor"/><rect x="10" y="5" width="4" height="15" rx="2" fill="currentColor"/><rect x="16" y="8" width="4" height="12" rx="2" fill="currentColor"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="2.3"/><path d="M8 3v4M16 3v4M4 10h16" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/></symbol>
+  <symbol id="i-capsule" viewBox="0 0 24 24"><path d="M6 8h12l-2.2 10.2a2 2 0 0 1-2 1.6h-3.6a2 2 0 0 1-2-1.6z" fill="currentColor"/><rect x="4" y="5" width="16" height="3.4" rx="1.7" fill="currentColor"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor"/><circle cx="12" cy="12" r="5" fill="none" stroke="var(--surface-1)" stroke-width="1.8"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor"/><path d="M12 11v5.5" stroke="var(--surface-1)" stroke-width="2.3" stroke-linecap="round"/><circle cx="12" cy="7.8" r="1.3" fill="var(--surface-1)"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" fill="currentColor"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M6 5h12l-1.4 13.2a2 2 0 0 1-2 1.8H9.4a2 2 0 0 1-2-1.8z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M7.4 11.5c1.6-.9 3.1.9 4.6 0s3-.9 4.6 0l-.6 6.4a1.4 1.4 0 0 1-1.4 1.3H9.4A1.4 1.4 0 0 1 8 17.9z" fill="currentColor"/></symbol>
+  <symbol id="i-big" viewBox="0 0 24 24"><path d="M5 7h14l-1.2 10.3a3 3 0 0 1-3 2.7H9.2a3 3 0 0 1-3-2.7z" fill="currentColor"/><path d="M9 3.5c-.8 1 .8 1.8 0 3M13 3.5c-.8 1 .8 1.8 0 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-small" viewBox="0 0 24 24"><path d="M7 11h10v3.5a4 4 0 0 1-4 4h-2a4 4 0 0 1-4-4z" fill="currentColor"/><path d="M17 12h1a2 2 0 0 1 0 4h-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+</svg>
 
 <script>
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 let STATE = null, USAGE = null, DAYS = 30, RECIPE = 'espresso', TEMP = 'medium';
 const RECIPES = [
-  ['ristretto', 'Ristretto', '25 ml'], ['espresso', 'Espresso', '40 ml'], ['lungo', 'Lungo', '110 ml'],
-  ['americano', 'Americano', 'coffee + water'], ['hot_water', 'Hot water', 'no capsule'],
+  ['ristretto', 'Ristretto', '25 ml', 'i-small'], ['espresso', 'Espresso', '40 ml', 'i-small'], ['lungo', 'Lungo', '110 ml', 'i-cup'],
+  ['americano', 'Americano', 'coffee + water', 'i-big'], ['hot_water', 'Hot water', 'no capsule', 'i-water'],
 ];
 const PRETTY = { at_machine: 'At machine', hot_water: 'Hot water', custom: 'Custom' };
 const pretty = s => PRETTY[s] || (s ? s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '—');
 const fmtH = h => h == null ? '—' : `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const icon = (id, extra = '') => `<svg class="ico-i" viewBox="0 0 24 24" aria-hidden="true"${extra}><use href="#${id}"/></svg>`;
+const QP = new URLSearchParams(location.search);
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pick = a => a[Math.floor(Math.random() * a.length)];
+
+// ---------------------------------------------------------------- kiosk mode
+const KIOSK = location.pathname.replace(/\/$/, '').endsWith('/kiosk') || QP.has('kiosk');
+if (KIOSK) {
+  document.body.classList.add('kiosk');
+  if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = QP.get('theme') || 'dark';
+}
 
 // ---------------------------------------------------------------- theme
+function isDark() {
+  const t = document.documentElement.dataset.theme;
+  return t ? t === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+}
+function themeIcon() { $('#themeBtn').innerHTML = icon(isDark() ? 'i-sun' : 'i-moon'); }
 (() => {
   let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  if (QP.get('theme') === 'light' || QP.get('theme') === 'dark') t = QP.get('theme');
   if (t) document.documentElement.dataset.theme = t;
+  themeIcon();
   $('#themeBtn').onclick = () => {
-    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
-    const cur = document.documentElement.dataset.theme || (dark ? 'dark' : 'light');
-    const next = cur === 'dark' ? 'light' : 'dark';
+    const next = isDark() ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     try { localStorage.setItem('theme', next); } catch {}
-    renderUsage();
+    themeIcon(); renderUsage(); renderKioskUsage();
   };
 })();
 
@@ -418,7 +805,7 @@ $$('nav.tabs button').forEach(b => b.onclick = () => {
   if (b.dataset.tab === 'usage') renderUsage();
 });
 
-function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 2600); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 2600); }
 
 const BASE = location.pathname.replace(/\/kiosk\/?$/, '').replace(/\/?$/, '/');  // "/", "/kiosk" -> "/"; "/sub/kiosk" -> "/sub/"
 async function api(path, body) {
@@ -427,6 +814,274 @@ async function api(path, body) {
   if (!r.ok) throw new Error(j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : r.statusText);
   return j;
 }
+
+// ---------------------------------------------------------------- garden backdrop
+function gardenSVG() {
+  return `
+  <g fill="var(--cloud)"><path d="M140 120a26 26 0 0 1 48-12 20 20 0 0 1 30 18H120a14 14 0 0 1 20-6z"/><path d="M930 90a30 30 0 0 1 56-12 22 22 0 0 1 34 20H912a16 16 0 0 1 18-8z"/></g>
+  <g class="moon"><circle cx="1010" cy="110" r="34" fill="var(--moon)"/><circle cx="996" cy="102" r="6" fill="var(--sky)" opacity=".25"/></g>
+  <g fill="var(--star)"><circle cx="160" cy="90" r="2.6"/><circle cx="300" cy="150" r="2"/><circle cx="820" cy="70" r="2.4"/><circle cx="1110" cy="200" r="2"/><circle cx="640" cy="40" r="1.8"/><circle cx="60" cy="210" r="1.8"/></g>
+  <path d="M-20 470 Q200 380 430 440 T860 420 T1220 440 V720 H-20Z" fill="var(--hill-2)"/>
+  <g fill="var(--fence)"><rect x="70" y="402" width="300" height="9" rx="4.5"/><rect x="70" y="428" width="300" height="9" rx="4.5"/>
+    ${[80, 125, 170, 215, 260, 305, 350].map(x => `<rect x="${x}" y="384" width="14" height="70" rx="7"/>`).join('')}</g>
+  <path d="M-20 560 Q260 470 600 520 T1220 500 V720 H-20Z" fill="var(--hill-1)"/>
+  <ellipse cx="1000" cy="585" rx="150" ry="34" fill="var(--pond)"/><ellipse cx="960" cy="578" rx="44" ry="7" fill="var(--sky)" opacity=".35"/>
+  <path d="M520 720 Q560 610 600 560 Q640 610 690 720Z" fill="var(--path)" opacity=".8"/>
+  <g fill="var(--bush)"><circle cx="70" cy="540" r="58"/><circle cx="140" cy="560" r="44"/><circle cx="20" cy="575" r="40"/>
+    <circle cx="1150" cy="520" r="54"/><circle cx="1210" cy="540" r="44"/><circle cx="1090" cy="545" r="32"/></g>
+  <g fill="var(--bush-2)"><circle cx="110" cy="590" r="40"/><circle cx="1180" cy="580" r="40"/></g>
+  <g fill="var(--flower)">${[[250, 600], [300, 640], [380, 610], [820, 640], [870, 610], [760, 670], [450, 665]].map(([x, y]) =>
+    `<g transform="translate(${x} ${y})"><circle r="6" cx="-6"/><circle r="6" cx="6"/><circle r="6" cy="-6"/><circle r="6" cy="6"/><circle r="4.5" fill="var(--accent)"/></g>`).join('')}</g>`;
+}
+$$('[data-garden]').forEach(g => g.innerHTML = gardenSVG());
+
+// ================================================================ THE CHARACTER
+// An original, anthropomorphic coffee machine. Two bodies: boxy ("original") and
+// dome-topped ("vertuo"). Mood comes from live state; ?mock=<mood> previews any mood.
+function buddyMarkup() {
+  const eye = (cx, side) => `<g transform="translate(${cx} 112)"><g class="eye ${side}">
+      <ellipse class="eye-w b-white" rx="15" ry="17"/>
+      <g class="pupil"><circle r="8.5" class="b-ink"/><circle cx="-3" cy="-3.5" r="3" class="b-hl"/></g>
+      <path class="spiral" d="M-1 0a2 2 0 0 1 4 0a4 4 0 0 1-8 0a6 6 0 0 1 12 0a8 8 0 0 1-15 1"/>
+      <rect class="lid" x="-18" y="-19" width="36" height="38"/>
+      <path class="closed-s b-stroke" d="M-12 1q12 10 24 0"/>
+      <path class="closed-f b-stroke" d="M-12 4h24"/>
+    </g></g>`;
+  return `<div class="buddy" tabindex="0" role="button">
+  <div class="b-shadow"></div>
+  <div class="b-hop"><div class="b-mood"><div class="b-breathe">
+  <svg viewBox="0 0 260 300" aria-hidden="true">
+    <defs>
+      <radialGradient id="bGlow"><stop offset="0" stop-color="#ffb066" stop-opacity=".8"/><stop offset="1" stop-color="#ffb066" stop-opacity="0"/></radialGradient>
+      <clipPath id="cupClip"><path d="M110 204H150L146 232Q145 238 139 238H121Q115 238 114 232Z"/></clipPath>
+    </defs>
+    <g class="ex ex-glow"><circle cx="130" cy="150" r="150" fill="url(#bGlow)"/></g>
+    <g class="ex ex-plug"><path d="M58 252 Q30 262 40 280 Q46 290 18 288" fill="none" stroke="var(--b-dk)" stroke-width="5" stroke-linecap="round"/>
+      <g class="plug"><rect x="0" y="280" width="20" height="15" rx="5" class="b-dk"/><rect x="-8" y="283" width="9" height="3" rx="1.5" class="b-metal"/><rect x="-8" y="289" width="9" height="3" rx="1.5" class="b-metal"/></g></g>
+    <!-- water tank peeking out behind -->
+    <g class="o-only"><rect x="28" y="86" width="30" height="148" rx="12" class="b-tank-g"/><rect x="28" y="124" width="30" height="110" rx="12" class="b-water"/>
+      <g class="ex ex-drip"><path class="d b-water" d="M43 228c3 4 5 6 5 8.5a5 5 0 0 1-10 0c0-2.5 2-4.5 5-8.5z"/></g></g>
+    <g class="v-only"><rect x="202" y="106" width="32" height="134" rx="13" class="b-tank-g"/><rect x="202" y="140" width="32" height="100" rx="13" class="b-water"/>
+      <g class="ex ex-drip"><path class="d b-water" d="M218 232c3 4 5 6 5 8.5a5 5 0 0 1-10 0c0-2.5 2-4.5 5-8.5z"/></g></g>
+    <!-- feet -->
+    <ellipse cx="94" cy="272" rx="24" ry="12" class="b-foot"/><ellipse cx="166" cy="272" rx="24" ry="12" class="b-foot"/>
+    <ellipse cx="88" cy="268" rx="8" ry="3" class="b-hl" opacity=".25"/><ellipse cx="160" cy="268" rx="8" ry="3" class="b-hl" opacity=".25"/>
+    <!-- body: boxy -->
+    <g class="o-only">
+      <rect x="60" y="24" width="140" height="34" rx="15" class="b-dk"/>
+      <rect x="94" y="33" width="50" height="9" rx="4.5" class="b-bay"/>
+      <circle cx="176" cy="40" r="7" class="b-pop"/><circle cx="174" cy="38" r="2.2" class="b-hl" opacity=".6"/>
+      <rect x="46" y="48" width="168" height="216" rx="38" class="b-shell"/>
+      <path d="M190 62 Q206 64 206 92 V230" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <!-- body: dome -->
+    <g class="v-only">
+      <path d="M86 264Q46 264 46 226V122A84 84 0 0 1 214 122V226Q214 264 174 264Z" class="b-shell"/>
+      <path d="M70 66Q130 44 190 66" fill="none" stroke="var(--b-dk)" stroke-width="6" stroke-linecap="round"/>
+      <circle cx="130" cy="47" r="7" class="b-pop"/><circle cx="128" cy="45" r="2.2" class="b-hl" opacity=".6"/>
+      <path d="M176 64 Q204 84 206 120 V226" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g class="ex ex-crust"><circle cx="64" cy="212" r="6"/><circle cx="74" cy="224" r="3.5"/><circle cx="60" cy="226" r="2.5"/><circle cx="198" cy="76" r="5"/><circle cx="190" cy="88" r="3"/><circle cx="200" cy="200" r="4.5"/></g>
+    <!-- nightcap -->
+    <g class="ex ex-cap"><path d="M70 44 Q84 6 140 8 Q196 12 222 58 Q206 50 190 34 Q168 28 150 34 Q110 30 70 44Z" fill="#9db7d6"/>
+      <path d="M96 22 Q110 16 122 16 M150 14 Q166 16 176 22 M196 34 Q204 40 210 48" fill="none" stroke="#fffaf0" stroke-width="6" stroke-linecap="round" opacity=".8"/>
+      <path d="M66 46 Q130 26 196 40" fill="none" stroke="#fffaf0" stroke-width="11" stroke-linecap="round"/>
+      <g class="pom"><circle cx="224" cy="62" r="11" fill="#fffaf0"/></g></g>
+    <!-- face panel -->
+    <rect x="68" y="72" width="124" height="90" rx="30" class="b-panel"/>
+    <g class="b-face">
+      <circle class="cheek" cx="86" cy="136" r="8"/><circle class="cheek" cx="174" cy="136" r="8"/>
+      ${eye(108, 'l')}${eye(152, 'r')}
+      <path class="brow l" d="M97 90H119"/><path class="brow r" d="M141 90H163"/>
+      <g class="mouth m-smile"><path d="M114 135Q130 158 146 135Q130 141 114 135Z" class="b-ink"/><path d="M122 146Q130 152 138 146Q130 141 122 146Z" class="b-tongue"/></g>
+      <g class="mouth m-grit"><rect x="115" y="135" width="30" height="12" rx="6" class="b-ink"/><rect x="118.5" y="138" width="23" height="4.5" rx="2.2" class="b-white"/></g>
+      <g class="mouth m-tongue"><path d="M117 140Q128 147 143 137" class="b-stroke"/><path d="M135 142q7 0 8 7q-5 4-10-2z" class="b-tongue"/></g>
+      <g class="mouth m-pant"><path d="M117 136Q130 153 143 136Z" class="b-ink"/><path d="M124 141h12v10a6 6 0 0 1-12 0z" class="b-tongue"/></g>
+      <g class="mouth m-puff"><ellipse cx="130" cy="143" rx="4.5" ry="3.8" class="b-ink"/></g>
+      <g class="mouth m-wavy"><path d="M113 145q4.25-6 8.5 0t8.5 0t8.5 0t8.5 0" class="b-stroke"/></g>
+      <g class="mouth m-snore"><ellipse cx="130" cy="145" rx="5.5" ry="6.5" class="b-ink"/></g>
+      <g class="mouth m-flat"><path d="M121 146Q130 143 139 146" class="b-stroke"/></g>
+    </g>
+    <g class="ex ex-sweat"><path d="M190 84c3 5 6 8 6 11a6 6 0 0 1-12 0c0-3 3-6 6-11z" fill="var(--b-water)"/></g>
+    <!-- spout, cup bay, tray, cup -->
+    <rect x="82" y="176" width="96" height="66" rx="22" class="b-bay"/>
+    <rect x="116" y="170" width="28" height="16" rx="7" class="b-metal"/>
+    <g class="ex ex-stream"><rect class="stream" x="127" y="185" width="6" height="24" rx="3" fill="#b5784a"/>
+      <circle class="drop" fill="#b5784a" cx="130" cy="190" r="2.4"/><circle class="drop" fill="#b5784a" cx="130" cy="190" r="2.4"/><circle class="drop" fill="#b5784a" cx="130" cy="190" r="2.4"/></g>
+    <g class="ex ex-steam"><path d="M117 200q-5-5 0-10t0-10"/><path d="M143 200q-5-5 0-10t0-10"/><path d="M130 198q-5-5 0-10t0-10"/></g>
+    <rect x="72" y="236" width="116" height="14" rx="7" class="b-metal"/>
+    <path d="M149 211q13 0 11 11q-2 8-13 6" fill="none" stroke="var(--b-cup)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M110 204H150L146 232Q145 238 139 238H121Q115 238 114 232Z" class="b-cup"/>
+    <g clip-path="url(#cupClip)"><g class="cup-fill"><rect x="106" y="204" width="48" height="40" class="b-coffee"/><rect x="106" y="204" width="48" height="4" rx="2" class="b-crema"/></g></g>
+    <!-- floating extras -->
+    <g class="ex ex-heat"><path d="M100 22q-5-6 0-12t0-12" class="b-stroke" style="stroke:var(--b-pop)"/><path d="M130 16q-5-6 0-12t0-12" class="b-stroke" style="stroke:var(--b-pop)"/><path d="M160 22q-5-6 0-12t0-12" class="b-stroke" style="stroke:var(--b-pop)"/></g>
+    <g class="ex ex-zzz"><text x="190" y="50" style="font-size:26px">z</text><text x="200" y="40" style="font-size:34px">z</text><text x="210" y="30" style="font-size:42px">Z</text></g>
+    <g class="ex ex-bubbles"><circle cx="34" cy="210" r="8"/><circle cx="226" cy="190" r="10"/><circle cx="40" cy="130" r="6"/><circle cx="222" cy="100" r="7"/><circle cx="196" cy="40" r="5.5"/></g>
+    <g class="ex ex-hiccup"><g class="cap"><path d="M110 30h20l-3 14a3 3 0 0 1-3 2h-8a3 3 0 0 1-3-2z" class="b-pop"/><rect x="107" y="27" width="26" height="5" rx="2.5" class="b-pop"/></g></g>
+    <g class="ex ex-stars">${[0, 1, 2].map(() => `<g transform-origin="130 18" style="transform-box:view-box;transform-origin:130px 18px"><path d="M130 6l3.2 8.4 8.8.6-6.9 5.5 2.4 8.5-7.5-4.9-7.5 4.9 2.4-8.5-6.9-5.5 8.8-.6z"/></g>`).join('')}</g>
+    <g class="ex ex-search"><path class="arc" d="M194 44a12 12 0 0 1 12 12"/><path class="arc" d="M194 32a24 24 0 0 1 24 24"/><path class="arc" d="M194 20a36 36 0 0 1 36 36"/>
+      <text x="120" y="12" style="font-size:36px">?</text></g>
+    <g class="ex ex-note"><path d="M160 128v-14l10-3v13a3.5 3 0 1 1-2-2.6v-7.6l-6 1.8v10.6a3.5 3 0 1 1-2-2.6z"/></g>
+  </svg></div></div></div></div>`;
+}
+
+const MOODS = {
+  ready:   { label: 'Ready', line: 'Warmed up and ready when you are.', tone: 'good',
+             say: ['Coffee?', 'Ready when you are!', 'I make a mean espresso.', 'Psst. Coffee time?', 'Is it coffee o\'clock yet?', 'I\'m just standing here. Looking cute.'] },
+  heating: { label: 'Heating up', line: 'Getting toasty, one moment…', tone: 'warning',
+             say: ['Warming up! Brrr…', 'Almost toasty…', 'Hnnngh… heating…'] },
+  brewing: { label: 'Brewing', line: 'Pouring your coffee. Hold still!', tone: 'accent',
+             say: ['Concentrating…', 'Don\'t look! Pouring…', 'Steady… steady…', 'Ooh, smells good.'] },
+  thirsty: { label: 'Water tank empty', line: 'Thirsty! Please refill the water tank.', tone: 'warning',
+             say: ['Water… please…', 'So… thirsty…', 'Is that a mirage? A water jug?'] },
+  full:    { label: 'Capsule container full', line: 'Stuffed! Please empty the used capsules.', tone: 'warning',
+             say: ['Can\'t… fit… one… more…', '*hic*', 'I ate too many capsules.'] },
+  descale: { label: 'Descaling needed', line: 'Feeling crusty. Time for a descale.', tone: 'critical',
+             say: ['Ugh, I feel crusty.', 'So… itchy…', 'A descale would be lovely.'] },
+  asleep:  { label: 'Asleep', line: 'Power-saving. Press a button on the machine to wake it.', tone: '',
+             say: ['zzz…', 'mmh… five more minutes…', 'zzz… espresso… zzz'] },
+  offline: { label: 'Offline', line: 'Can\'t reach the machine over Bluetooth…', tone: 'critical',
+             say: ['Hello? Anyone there?', 'Looking for my machine…', 'Is this thing plugged in?'] },
+  error:   { label: 'Error', line: 'The machine reports an error. Check its display.', tone: 'critical',
+             say: ['Whoa… the room is spinning.', 'Which way is up?', 'Oof.'] },
+  busy:    { label: 'Busy', line: 'Doing some housekeeping.', tone: 'warning',
+             say: ['Scrub scrub scrub!', 'Tidying up!'] },
+};
+const BOOP = ['Hey! That tickles!', 'Boop received.', 'Careful, I\'m hot!', 'Again! Again!', 'Do I look like a button?', 'Hehe.', 'Ow. Rude.'];
+const MOCK_ALIASES = { ready: 'ready', celebrate: 'ready', heating: 'heating', heating_up: 'heating', brewing: 'brewing', brew: 'brewing',
+  tank_empty: 'thirsty', thirsty: 'thirsty', water: 'thirsty', full: 'full', container_full: 'full', descale: 'descale', descaling: 'descale',
+  asleep: 'asleep', sleep: 'asleep', standby: 'asleep', power_save: 'asleep', offline: 'offline', error: 'error', busy: 'busy', cleaning: 'busy' };
+const MOCK = MOCK_ALIASES[QP.get('mock')] || null;
+const MOCK_PARTY = QP.get('mock') === 'celebrate';
+
+function moodOf(s) {
+  if (!s || !s.connected || !s.machine) return 'offline';
+  const st = s.machine.status || {}, x = st.state || '';
+  if (st.error_present || x === 'error' || x === 'overheat') return 'error';
+  if (x === 'brewing') return 'brewing';
+  if (x === 'heating_up' || x === 'initialization') return 'heating';
+  if (/^descal/.test(x) && x !== 'descaling_ready') return 'descale';
+  if (st.water_tank_empty || x === 'tank_empty') return 'thirsty';
+  if (st.capsule_container_full) return 'full';
+  if (st.descaling_needed || x === 'descaling_ready') return 'descale';
+  if (x === 'power_save' || x === 'standby' || x === 'cooldown' || st.power_save) return 'asleep';
+  if (/clean|rins|empty|steam_out|updating/.test(x)) return 'busy';
+  return 'ready';
+}
+
+// what the screen says (text label always present, never mood-only)
+function view() {
+  const s = STATE, st = s?.machine?.status || {};
+  const mood = MOCK || moodOf(s), info = MOODS[mood];
+  let label = info.label, line = info.line;
+  if (MOCK) line += ' (preview)';
+  else if (!s) { label = 'Connecting'; line = 'Saying hello to the hub…'; }
+  else if (!s.connected) line = s.error ? `${s.error}.`.replace(/\.\.$/, '.') : info.line;
+  else if (mood === 'ready' || mood === 'busy' || mood === 'asleep') label = pretty(st.state);
+  const tone = !s && !MOCK ? '' : info.tone;
+  return { mood, label, line, tone };
+}
+
+const B = { el: null, hop: null, speech: null, confetti: null, mood: null, lastPointer: 0, fresh: 0, pending: false };
+function mountBuddy() {
+  const host = KIOSK ? $('#kBuddyHost') : $('#buddyHost');
+  host.innerHTML = buddyMarkup();
+  B.el = host.querySelector('.buddy'); B.hop = host.querySelector('.b-hop');
+  B.speech = KIOSK ? $('#kSpeech') : $('#speech');
+  B.confetti = KIOSK ? $('#kConfetti') : $('#confetti');
+  if (MOCK) B.el.classList.add('mock');
+  const poke = () => {
+    const lines = B.mood === 'asleep' ? ['mmh… go away…', 'zzz… (it\'s asleep)'] : B.mood === 'offline' ? ['…', '(no answer. it can\'t hear you)'] : BOOP;
+    say(pick(lines), 2600);
+    if (!RM) restartClass(B.hop, 'boop', 520);
+  };
+  B.el.addEventListener('click', poke);
+  B.el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); poke(); } });
+  if (!KIOSK && !RM) {   // eyes follow the pointer now and then
+    let raf = 0, ev = null;
+    addEventListener('pointermove', e => { ev = e; if (!raf) raf = requestAnimationFrame(() => { raf = 0; follow(ev); }); }, { passive: true });
+  }
+}
+function follow(e) {
+  if (!B.el || document.hidden) return;
+  const r = B.el.getBoundingClientRect();
+  if (r.bottom < 0 || r.top > innerHeight) return;
+  const dx = (e.clientX - (r.left + r.width / 2)) / r.width, dy = (e.clientY - (r.top + r.height * .38)) / r.height;
+  glance(Math.max(-5, Math.min(5, dx * 9)), Math.max(-4, Math.min(4.5, dy * 9)));
+  B.lastPointer = Date.now();
+}
+function glance(x, y) { B.el.style.setProperty('--gx', x.toFixed(1) + 'px'); B.el.style.setProperty('--gy', y.toFixed(1) + 'px'); }
+function restartClass(el, cls, ms) { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); clearTimeout(el['_t' + cls]); el['_t' + cls] = setTimeout(() => el.classList.remove(cls), ms); }
+function say(text, ms = 4200) {
+  if (!B.speech || !text) return;
+  B.speech.textContent = text; B.speech.classList.add('show');
+  clearTimeout(B.speech._h); B.speech._h = setTimeout(() => B.speech.classList.remove('show'), ms);
+}
+function hop() { if (RM || !B.el) return; restartClass(B.hop, 'hop', 1000); restartClass(B.el, 'hopping', 1000); }
+function celebrate(n) {
+  if (!B.el) return;
+  hop();
+  say(pick(['Ta-da! Another one!', 'Fresh cup, still warm!', 'Here you go!', 'Nailed it.']), 3200);
+  const box = B.confetti;
+  const plus = document.createElement('div'); plus.className = 'plus1'; plus.textContent = n ? `+1 cup · ${n} today` : '+1 cup';
+  box.appendChild(plus); setTimeout(() => plus.remove(), 2100);
+  if (RM) return;
+  const colors = ['#7b4a29', '#7b4a29', '#5a341c', 'var(--accent)', '#8fb4cb', '#a3c97f', '#f4d58d'];
+  for (let i = 0; i < 18; i++) {
+    const b = document.createElement('i'); const c = colors[i % colors.length];
+    b.className = 'bean' + (i % 7 > 2 ? ' flake' : ''); b.style.background = c;
+    const a = -Math.PI / 2 + (Math.random() - .5) * 2.6, d = 60 + Math.random() * 110;
+    b.style.setProperty('--dx', (Math.cos(a) * d).toFixed(0) + 'px'); b.style.setProperty('--dy', (Math.sin(a) * d - 20).toFixed(0) + 'px');
+    b.style.setProperty('--r', ((Math.random() - .5) * 540).toFixed(0) + 'deg'); b.style.animationDelay = (Math.random() * .12).toFixed(2) + 's';
+    box.appendChild(b); setTimeout(() => b.remove(), 1800);
+  }
+}
+function setMood() {
+  if (!B.el) return;
+  const v = view(), prev = B.mood, fam = QP.get('body') || STATE?.machine?.capabilities?.family;
+  B.el.classList.toggle('vertuo', fam === 'vertuo');
+  B.el.setAttribute('aria-label', `Coffee machine character, ${v.label}. Poke it.`);
+  if (prev === v.mood) return;
+  B.mood = v.mood; B.el.dataset.mood = v.mood;
+  glance(0, 0);
+  if (prev === 'brewing' && v.mood !== 'brewing') {   // just finished: proud hop and a fresh steaming cup
+    B.el.classList.add('fresh'); clearTimeout(B.fresh); B.fresh = setTimeout(() => B.el.classList.remove('fresh'), 45000);
+    if (!B.pending) { hop(); say('Done! Enjoy.', 3000); }
+  } else if (v.mood === 'brewing') B.el.classList.remove('fresh');
+  if (B.pending && v.mood !== 'brewing') { B.pending = false; setTimeout(() => celebrate(USAGE?.today), 250); }
+  else if (prev) setTimeout(() => say(pick(MOODS[v.mood].say)), 500);
+}
+// little life: blinks, glances and the occasional silly gag
+function blinkLoop() {
+  setTimeout(() => {
+    if (!document.hidden && B.el && !RM) {
+      restartClass(B.el, 'blink', 140);
+      if (Math.random() < .22) setTimeout(() => restartClass(B.el, 'blink', 140), 300);
+    }
+    blinkLoop();
+  }, 2200 + Math.random() * 4200);
+}
+function gagLoop() {
+  setTimeout(() => {
+    if (!document.hidden && B.el && !RM && Date.now() - B.lastPointer > 3000 && ['ready', 'busy', 'heating', 'full', 'descale', 'thirsty'].includes(B.mood)) {
+      const r = Math.random();
+      if (B.mood !== 'ready' || r < .5) { glance((Math.random() - .5) * 10, (Math.random() - .5) * 7); setTimeout(() => Date.now() - B.lastPointer > 3000 && glance(0, 0), 1600); }
+      else if (r < .68) restartClass(B.hop, 'wiggle', 950);
+      else if (r < .84) { restartClass(B.el, 'whistle', 1700); glance(4, -3); setTimeout(() => glance(0, 0), 1600); }
+      else { glance(2, 5); setTimeout(() => glance(0, 0), 1400); }
+    }
+    gagLoop();
+  }, 5000 + Math.random() * 6000);
+}
+function chatterLoop() {
+  setTimeout(() => {
+    if (!document.hidden && B.mood && !B.speech.classList.contains('show')) say(pick(MOODS[B.mood].say));
+    chatterLoop();
+  }, 16000 + Math.random() * 12000);
+}
+document.addEventListener('visibilitychange', () => document.documentElement.classList.toggle('paused', document.hidden));
+mountBuddy(); blinkLoop(); gagLoop(); chatterLoop();
+if (MOCK_PARTY) setInterval(() => !document.hidden && celebrate(USAGE?.today), 7000), setTimeout(() => celebrate(USAGE?.today), 1200);
 
 // ---------------------------------------------------------------- charts
 function tooltip(host) {
@@ -443,31 +1098,38 @@ function tooltip(host) {
 }
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
 function niceMax(v) { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p * 2) / 2 * p; }
-// bar with 4px rounded top, square base on the baseline
-function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+// bar with rounded top, square base on the baseline
+function barPath(x, y, w, h, rad = 8) { const r = Math.min(rad, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+const SAD_CUP = `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 18h24v10a10 10 0 0 1-10 10h-4A10 10 0 0 1 9 28z" fill="var(--surface-2)"/><path d="M33 21h2.5a4.5 4.5 0 0 1 0 9H33" fill="none" stroke="var(--surface-2)" stroke-width="3.5" stroke-linecap="round"/><circle cx="17" cy="26" r="1.8" fill="var(--text-secondary)"/><circle cx="25" cy="26" r="1.8" fill="var(--text-secondary)"/><path d="M17.5 33q3.5-3 7 0" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round"/><path d="M28 9q2 2.5 0 5" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" opacity=".5"/></svg>`;
+const emptyState = (title, body) => `<div class="empty">${SAD_CUP}<div><b>${title}</b>${body}</div></div>`;
 
 function perDayChart(el, rows, Hset) {
-  const W = el.clientWidth || 600, H = Hset || 210, fs = parseFloat(getComputedStyle(el).fontSize) || 11;
-  const m = { t: 10, r: 6, b: Math.max(24, fs * 1.6), l: Math.max(28, fs * 2.2) };
+  if (!rows.some(r => r.cups > 0)) { el.innerHTML = emptyState('No cups in this range yet.', 'The machine is starting to feel a little lonely.'); return; }
+  const W = el.clientWidth || 600, H = Hset || 220, fs = parseFloat(getComputedStyle(el).fontSize) || 11;
+  const m = { t: 18, r: 6, b: Math.max(24, fs * 1.6), l: Math.max(28, fs * 2.2) };
   const iw = W - m.l - m.r, ih = H - m.t - m.b;
   const max = niceMax(Math.max(1, ...rows.map(r => r.cups)));
-  const step = iw / rows.length, bw = Math.max(2, step - 2);
+  const step = iw / rows.length, bw = Math.max(2, step * .7), pad = (step - bw) / 2;
   const y = v => m.t + ih - v / max * ih;
   const ticks = [0, max / 2, max];
   const every = Math.ceil(rows.length / Math.max(2, Math.floor(iw / 62)));
+  const labels = bw >= 13;
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Cups per day bar chart">`;
-  ticks.forEach(t => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--grid')}" stroke-width="1"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
+  ticks.forEach(t => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--grid')}" stroke-width="2" stroke-linecap="round" ${t ? 'stroke-dasharray="1 6"' : ''}/><text x="${m.l - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
   rows.forEach((r, i) => {
-    const x = m.l + i * step + 1, h = ih - (y(r.cups) - m.t);
-    if (r.cups > 0) s += `<path d="${barPath(x, y(r.cups), bw, h)}" fill="${css('--series-1')}"/>`;
+    const x = m.l + i * step + pad, h = ih - (y(r.cups) - m.t), last = i === rows.length - 1;
+    if (r.cups > 0) {
+      s += `<path d="${barPath(x, y(r.cups), bw, h, Math.min(9, bw / 2))}" fill="${css(last ? '--accent' : '--series-1')}"/>`;
+      if (labels) s += `<text class="val" x="${x + bw / 2}" y="${y(r.cups) - 5}" text-anchor="middle">${r.cups}</text>`;
+    }
     s += `<rect class="hit" data-i="${i}" x="${m.l + i * step}" y="${m.t}" width="${step}" height="${ih}" fill="transparent"/>`;
-    if (i % every === 0) { const d = new Date(r.date + 'T12:00'); s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`; }
+    if (i % every === 0 || (last && rows.length - 1 - i < every && i % every > every / 2)) { const d = new Date(r.date + 'T12:00'); s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${last ? 'today' : d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`; }
   });
   el.innerHTML = s + '</svg>';
   const tt = tooltip(el);
   el.querySelectorAll('.hit').forEach(h => {
     h.onmouseenter = () => { const r = rows[h.dataset.i]; const d = new Date(r.date + 'T12:00');
-      h.setAttribute('fill', css('--grid')); h.setAttribute('fill-opacity', .5);
+      h.setAttribute('fill', css('--grid')); h.setAttribute('fill-opacity', .45);
       tt.show(`${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}<br><b>${r.cups}</b> cup${r.cups === 1 ? '' : 's'}`, +h.getAttribute('x') + step / 2, y(r.cups)); };
     h.onmouseleave = () => { h.setAttribute('fill', 'transparent'); tt.hide(); };
   });
@@ -476,26 +1138,28 @@ function perDayChart(el, rows, Hset) {
 
 function heatChart(el, cells, Hfit, legendEl = $('#heatLegend')) {
   const W = el.clientWidth || 400, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-  const kiosk = !!Hfit, m = { t: 4, r: 4, b: kiosk ? 26 : 20, l: kiosk ? 48 : 34 }, cw = (W - m.l - m.r) / 24;
-  const ch = Hfit ? Math.max(8, (Hfit - m.t - m.b) / 7) : Math.min(22, Math.max(14, cw * 1.1));
+  const kiosk = !!Hfit, m = { t: 4, r: 4, b: kiosk ? 26 : 20, l: kiosk ? 48 : 36 }, cw = (W - m.l - m.r) / 24;
+  const ch = Hfit ? Math.max(8, (Hfit - m.t - m.b) / 7) : Math.min(24, Math.max(15, cw * 1.1));
   const H = m.t + ch * 7 + m.b;
   const grid = {}; let max = 0;
   cells.forEach(c => { grid[c.weekday + '-' + c.hour] = c.cups; max = Math.max(max, c.cups); });
+  if (!max) { el.innerHTML = emptyState('Nothing to map yet.', 'Brew a few cups and your coffee rhythm shows up here.'); if (legendEl) legendEl.innerHTML = ''; return; }
   const steps = ['--seq-0', '--seq-1', '--seq-2', '--seq-3', '--seq-4', '--seq-5', '--seq-6'].map(css);
   const color = v => v === 0 ? steps[0] : steps[Math.min(6, 1 + Math.floor((v / max) * 5.999))];
+  const gap = Math.max(1.5, Math.min(cw, ch) * .12), rx = Math.min(cw, ch) * .32;
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Heatmap of cups by weekday and hour">`;
   days.forEach((d, wd) => {
     if (ch >= 14 || wd % 2 === 0) s += `<text x="${m.l - 6}" y="${m.t + wd * ch + ch / 2 + 4}" text-anchor="end">${d}</text>`;
     for (let h = 0; h < 24; h++) {
       const v = grid[wd + '-' + h] || 0;
-      s += `<rect class="hc" data-v="${v}" data-wd="${wd}" data-h="${h}" x="${m.l + h * cw + 1}" y="${m.t + wd * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${color(v)}"/>`;
+      s += `<rect class="hc" data-v="${v}" data-wd="${wd}" data-h="${h}" x="${m.l + h * cw + gap / 2}" y="${m.t + wd * ch + gap / 2}" width="${cw - gap}" height="${ch - gap}" rx="${rx}" fill="${color(v)}"/>`;
     }
   });
   [0, 6, 12, 18, 23].forEach(h => s += `<text x="${m.l + h * cw + cw / 2}" y="${H - 5}" text-anchor="middle">${String(h).padStart(2, '0')}</text>`);
   el.innerHTML = s + '</svg>';
   const tt = tooltip(el);
   el.querySelectorAll('.hc').forEach(r => {
-    r.onmouseenter = () => { r.setAttribute('stroke', css('--text-primary')); r.setAttribute('stroke-width', 1.5);
+    r.onmouseenter = () => { r.setAttribute('stroke', css('--text-primary')); r.setAttribute('stroke-width', 2);
       tt.show(`${days[r.dataset.wd]} ${String(r.dataset.h).padStart(2, '0')}:00–${String(+r.dataset.h + 1).padStart(2, '0')}:00<br><b>${r.dataset.v}</b> cups`, +r.getAttribute('x') + cw / 2, +r.getAttribute('y')); };
     r.onmouseleave = () => { r.removeAttribute('stroke'); tt.hide(); };
   });
@@ -503,35 +1167,36 @@ function heatChart(el, cells, Hfit, legendEl = $('#heatLegend')) {
 }
 
 function recipeChart(el, rows, Hfit) {
-  if (!rows.length) { el.innerHTML = '<p class="na">No brews logged yet.</p>'; return; }
+  if (!rows.length) { el.innerHTML = emptyState('No brews logged yet.', 'Your favourite recipe will show up here.'); return; }
   if (Hfit) rows = rows.slice(0, Math.max(3, Math.floor(Hfit / 26)));
-  const W = el.clientWidth || 400, rh = Hfit ? Math.max(22, Math.min(46, Hfit / rows.length)) : 30;
+  const W = el.clientWidth || 400, rh = Hfit ? Math.max(22, Math.min(46, Hfit / rows.length)) : 34;
   const m = { l: Hfit ? Math.min(130, Math.max(W * .42, 64)) : 92, r: Hfit ? Math.min(90, W * .28) : 74 }, H = rows.length * rh + 4;
   const max = Math.max(...rows.map(r => r.cups)), total = rows.reduce((a, r) => a + r.cups, 0);
   let s = `<svg width="${W}" height="${H}" role="img" aria-label="Brews by recipe">`;
   rows.forEach((r, i) => {
-    const bh = Math.round(Math.min(28, rh * .6)), w = Math.max(3, (W - m.l - m.r) * r.cups / max), y = i * rh + (rh - bh) / 2, ty = y + bh / 2 + 4;
-    s += `<text x="${m.l - 8}" y="${ty}" text-anchor="end" style="fill:${css('--text-primary')}${Hfit ? '' : ';font-size:12px'}">${esc(pretty(r.recipe))}</text>`;
-    s += `<path d="M${m.l},${y}H${m.l + w - 4}Q${m.l + w},${y} ${m.l + w},${y + 4}V${y + bh - 4}Q${m.l + w},${y + bh} ${m.l + w - 4},${y + bh}H${m.l}Z" fill="${css('--series-1')}"/>`;
-    s += `<text x="${m.l + w + 6}" y="${ty}">${r.cups} · ${Math.round(r.cups / total * 100)}%</text>`;
+    const bh = Math.round(Math.min(26, rh * .62)), w = Math.max(bh, (W - m.l - m.r) * r.cups / max), y = i * rh + (rh - bh) / 2, ty = y + bh / 2 + 4;
+    s += `<text x="${m.l - 8}" y="${ty}" text-anchor="end" style="fill:${css('--text-primary')};font-weight:700${Hfit ? '' : ';font-size:12px'}">${esc(pretty(r.recipe))}</text>`;
+    s += `<rect x="${m.l}" y="${y}" width="${W - m.l - m.r}" height="${bh}" rx="${bh / 2}" fill="${css('--surface-2')}"/>`;
+    s += `<rect x="${m.l}" y="${y}" width="${w}" height="${bh}" rx="${bh / 2}" fill="${css(i === 0 ? '--series-2' : '--series-1')}"/>`;
+    s += `<text x="${m.l + (W - m.l - m.r) + 6}" y="${ty}">${r.cups} · ${Math.round(r.cups / total * 100)}%</text>`;
   });
   el.innerHTML = s + '</svg>';
 }
 
-// ---------------------------------------------------------------- render
-function kpi(label, value, foot) { return `<div class="card kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot || '&nbsp;'}</div></div>`; }
+// ---------------------------------------------------------------- render: usage tab
+function kpi(label, value, foot, ic) { return `<div class="card kpi"><div class="label">${ic ? icon(ic) : ''}${label}</div><div class="value">${value}</div><div class="foot">${foot || '&nbsp;'}</div></div>`; }
 
 function renderUsage() {
   if (!USAGE || KIOSK || $('#tab-usage').hidden) return;
   const u = USAGE, m = STATE?.machine, hub = STATE?.hub || {};
   const counter = m?.capsule_counter ?? m?.capsule_stock;
   $('#kpis').innerHTML = [
-    kpi('Today', u.today, u.avg_first_cup_hour != null ? `first cup usually ${fmtH(u.avg_first_cup_hour)}` : ''),
-    kpi('Last 7 days', u.last_7_days, `${(u.last_7_days / 7).toFixed(1)} / day`),
-    kpi(`Avg / day · ${u.days}d`, u.avg_per_day.toFixed(1), u.peak_hour != null ? `peak hour ${String(u.peak_hour).padStart(2, '0')}:00` : ''),
-    kpi('Streak', `${u.streak_days}<span style="font-size:15px;font-weight:500"> days</span>`, 'with at least one cup'),
-    kpi('Machine counter', counter ?? '—', counter != null ? 'capsules (read from machine)' : 'not supported on this model'),
-    kpi('Est. spend / month', (u.avg_per_day * 30 * hub.capsule_price).toFixed(0), `at ${(+hub.capsule_price).toFixed(2)} per capsule`),
+    kpi('Today', u.today, u.avg_first_cup_hour != null ? `first cup usually ${fmtH(u.avg_first_cup_hour)}` : '', 'i-cup'),
+    kpi('Last 7 days', u.last_7_days, `${(u.last_7_days / 7).toFixed(1)} / day`, 'i-cal'),
+    kpi(`Avg / day · ${u.days}d`, u.avg_per_day.toFixed(1), u.peak_hour != null ? `peak hour ${String(u.peak_hour).padStart(2, '0')}:00` : '', 'i-chart'),
+    kpi('Streak', `${u.streak_days}<span style="font-size:15px;font-weight:600"> days</span>`, 'with at least one cup', 'i-flame'),
+    kpi('Machine counter', counter ?? '—', counter != null ? 'capsules (read from machine)' : 'not supported on this model', 'i-capsule'),
+    kpi('Est. spend / month', (u.avg_per_day * 30 * hub.capsule_price).toFixed(0), `at ${(+hub.capsule_price).toFixed(2)} per capsule`, 'i-coin'),
   ].join('');
   perDayChart($('#perDayChart'), u.per_day);
   $('#perDayTable').innerHTML = `<table><thead><tr><th>Date</th><th>Cups</th></tr></thead><tbody>${u.per_day.slice().reverse().map(r => `<tr><td>${r.date}</td><td>${r.cups}</td></tr>`).join('')}</tbody></table>`;
@@ -543,8 +1208,8 @@ function renderUsage() {
   const cls = pct >= 100 || m?.status?.descaling_needed ? 'critical' : pct >= 80 ? 'warning' : '';
   const last = u.last_descale_ts ? new Date(u.last_descale_ts * 1000) : null;
   $('#maint').innerHTML = `
-    <div class="lbl" style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Cups since descale</span><span class="val">${since ?? '—'} / ${every}</span></div>
-    <div class="meter ${cls}" role="meter" aria-valuenow="${since ?? 0}" aria-valuemax="${every}"><div style="width:${pct}%"></div></div>
+    <div class="lbl" style="display:flex;justify-content:space-between;font-size:14px;font-weight:700;margin-bottom:6px"><span>Cups since descale</span><span class="val">${since ?? '—'} / ${every}</span></div>
+    <div class="meter ${cls}" role="meter" aria-valuenow="${since ?? 0}" aria-valuemax="${every}" aria-label="Cups since descale"><div style="width:${pct}%"></div></div>
     <dl class="kv" style="margin-top:14px">
       <dt>Last descale</dt><dd>${last ? `${last.toLocaleDateString()} (${Math.round((Date.now() - last) / 864e5)} days ago)` : 'not logged yet'}</dd>
       <dt>Machine says descale</dt><dd>${m?.status?.descaling_needed ? '⚠ yes' : 'no'}</dd>
@@ -565,21 +1230,21 @@ function alertRow(level, title, body) {
   return `<div class="alert ${level}"><span class="ico" aria-hidden="true">${ico}</span><div><b>${esc(title)}</b>${body ? `<small>${esc(body)}</small>` : ''}</div></div>`;
 }
 
+// ---------------------------------------------------------------- render: controls tab
 let controlsInit = false;
 function renderControls() {
+  if (KIOSK) return;
   const m = STATE?.machine, caps = m?.capabilities || {}, st = m?.status || {};
-  // alerts
   const a = (st.alerts || []).map(x => alertRow(/descal|error/i.test(x) ? 'critical' : 'warning', x));
   $('#alerts').innerHTML = (a.length ? a.join('') : alertRow('good', 'All good', `State: ${pretty(st.state)}`))
     + (STATE?.error ?alertRow('critical', 'Connection problem', STATE.error) : '');
   $('#tips').innerHTML = (USAGE?.recommendations || []).map(t => alertRow(t.level, t.title, t.body)).join('');
 
-  // brew
   const supported = caps.recipes || [];
   const capsKey = JSON.stringify(caps);
   if (renderControls._caps === capsKey) { finishControls(m, caps); return; }
   renderControls._caps = capsKey;
-  $('#recipes').innerHTML = RECIPES.map(([k, n, ml]) => `<button class="recipe" data-r="${k}" aria-pressed="${k === RECIPE}" ${caps.brew_over_ble && supported.includes(k) ? '' : 'disabled'}>${n}<span class="ml">${ml}</span></button>`).join('');
+  $('#recipes').innerHTML = RECIPES.map(([k, n, ml, ic]) => `<button class="recipe" data-r="${k}" aria-pressed="${k === RECIPE}" ${caps.brew_over_ble && supported.includes(k) ? '' : 'disabled'}><svg class="rc" viewBox="0 0 24 24" aria-hidden="true"><use href="#${ic}"/></svg>${n}<span class="ml">${ml}</span></button>`).join('');
   $$('#recipes .recipe').forEach(b => b.onclick = () => { RECIPE = b.dataset.r; $$('#recipes .recipe').forEach(x => x.setAttribute('aria-pressed', x === b)); });
   $$('#tempSeg button').forEach(b => b.disabled = !caps.temperature);
   $('#tempNote').textContent = caps.temperature ? '' : 'not adjustable on this model';
@@ -615,50 +1280,69 @@ function updateLabels() {
 }
 $$('input[type=range]').forEach(i => i.oninput = updateLabels);
 
+// ---------------------------------------------------------------- render: hero (/)
+const liveChip = () => LIVE ? `<span class="dot live"></span><span>Live</span>` : `<span class="dot warning"></span><span>Reconnecting…</span>`;
+function flagsHTML(st, cls = 'flag') {
+  const map = [['water_tank_empty', 'Water tank empty', 'i-drop', ''], ['capsule_container_full', 'Capsule container full', 'i-bin', ''],
+    ['descaling_needed', 'Descaling needed', 'i-flask', 'critical'], ['cleaning_needed', 'Cleaning needed', 'i-flask', ''],
+    ['error_present', 'Machine reports an error', 'i-warn', 'critical'], ['capsule_stock_low', 'Capsule stock low', 'i-capsule', '']];
+  return map.filter(([k]) => st?.[k]).map(([, t, ic, lv]) => `<span class="${cls} ${lv}">${icon(ic)}${t}</span>`).join('');
+}
 function renderHeader() {
   const s = STATE, m = s?.machine;
   $('#demoBanner').hidden = !s?.demo;
-  $('#machineName').textContent = m ? `${m.model} · ${m.serial || m.address}` : 'No machine yet';
+  $('#liveChip').innerHTML = liveChip();
+  if (KIOSK) return;
+  $('#heroModel').textContent = m ? m.model : (s ? 'Looking for your machine…' : 'Connecting…');
+  $('#heroEyebrow').textContent = m ? (m.capabilities?.family === 'vertuo' ? 'Your Vertuo machine' : 'Your coffee machine') : 'Hello!';
+  $('#machineName').textContent = m ? `${m.serial || m.address}${s.demo ? ' · simulated' : ''}` : 'No machine yet';
   $('#connChip').innerHTML = `<span class="dot ${s?.connected ? 'good' : 'critical'}"></span><span>${s?.connected ? (s.demo ? 'Simulated' : 'Bluetooth connected') : 'Disconnected'}</span>`;
-  const st = m?.status, lvl = !st ? '' : st.alerts?.length ? 'warning' : st.state === 'ready' || st.state === 'brewing' ? 'good' : '';
-  $('#stateChip').innerHTML = `<span class="dot ${lvl}"></span><span>${st ? pretty(st.state) : '—'}</span>`;
-  $('#liveChip').innerHTML = LIVE ? `<span class="dot live"></span><span>Live</span>` : `<span class="dot warning"></span><span>Reconnecting…</span>`;
+  const v = view();
+  const pill = $('#stateChip');
+  pill.className = 'status-pill' + (v.mood === 'brewing' ? ' brewing' : '');
+  pill.innerHTML = `<span class="dot ${v.tone}"></span><span>${esc(v.label)}</span>`;
+  $('#statusLine').textContent = v.line;
+  $('#heroFlags').innerHTML = MOCK ? '' : flagsHTML(m?.status);
+}
+let lastToday = null;
+function renderHeroUsage() {
+  if (KIOSK || !USAGE) return;
+  const u = USAGE, t = $('#hToday');
+  t.textContent = u.today; $('#hTodayL').textContent = u.today === 1 ? 'cup today' : 'cups today';
+  if (lastToday != null && u.today > lastToday && !RM) restartClass(t, 'pop', 700);
+  lastToday = u.today;
+  $('#hStreak').textContent = u.streak_days;
+  tickUpdated();
 }
 
 // ---------------------------------------------------------------- kiosk
-const KIOSK = location.pathname.replace(/\/$/, '').endsWith('/kiosk') || new URLSearchParams(location.search).has('kiosk');
-if (KIOSK) {
-  document.body.classList.add('kiosk');
-  const qp = new URLSearchParams(location.search);
-  if (!document.documentElement.dataset.theme) document.documentElement.dataset.theme = qp.get('theme') || 'dark';
-}
 const ago = ts => { if (!ts) return '—'; const s = Math.max(0, Date.now() / 1000 - ts);
   return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? `${Math.floor(s / 3600)} h ago` : `${Math.floor(s / 86400)} d ago`; };
-const KIND = { brew: '☕', descale: '🧪', tank_empty: '💧', container_full: '🗑', error: '⚠', tank_refill: '💧', container_emptied: '🗑' };
+const KIND = { brew: 'i-cup', descale: 'i-flask', tank_empty: 'i-drop', container_full: 'i-bin', error: 'i-warn', tank_refill: 'i-drop', container_emptied: 'i-bin' };
 
 function renderKioskState() {
   if (!KIOSK || !STATE) return;
-  const m = STATE.machine, st = m?.status;
-  $('#kMachine').textContent = m ? `☕ ${m.model}${STATE.demo ? ' · demo' : ''}` : '☕ looking for machine…';
-  const card = $('#kStatusCard'), brewing = st?.state === 'brewing';
-  card.classList.toggle('brewing', brewing);
-  const lvl = !STATE.connected ? 'critical' : st?.alerts?.length ? 'warning' : 'good';
-  $('#kState').innerHTML = !STATE.connected ? `<span class="dot critical"></span>Offline`
-    : brewing ? `<span class="steam"><i></i><i></i><i></i></span>Brewing`
-    : `<span class="dot ${lvl}"></span>${esc(pretty(st?.state))}`;
-  $('#kStateSub').textContent = !STATE.connected ? (STATE.error || 'Connecting over Bluetooth…')
-    : m?.water_hardness != null ? `Water hardness ${STATE.water_hardness_levels[m.water_hardness]} · firmware ${m.info?.firmware ?? '—'}` : '';
+  const m = STATE.machine, st = m?.status, v = view();
+  $('#kMachine').textContent = m ? `${m.model}${STATE.demo ? ' · demo' : ''}` : 'looking for machine…';
+  $('#kModel').textContent = m ? m.model : 'Machine';
+  $('#kStatusCard').classList.toggle('brewing', v.mood === 'brewing');
+  $('#kState').innerHTML = `<span class="dot ${v.tone}"></span>${esc(v.label)}`;
+  $('#kStateSub').textContent = !STATE.connected || MOCK || v.mood !== 'ready' ? v.line
+    : m?.water_hardness != null ? `Water hardness ${STATE.water_hardness_levels[m.water_hardness]} · firmware ${m.info?.firmware ?? '—'}` : v.line;
   const alerts = (st?.alerts || []).map(x => alertRow(/descal|error/i.test(x) ? 'critical' : 'warning', x));
-  $('#kAlerts').innerHTML = alerts.length ? alerts.join('') : (STATE.connected ? alertRow('good', 'All good') : '');
+  $('#kAlerts').innerHTML = MOCK ? '' : alerts.length ? alerts.join('') : (STATE.connected ? alertRow('good', 'All good') : '');
   const counter = m?.capsule_counter ?? m?.capsule_stock;
   $('#kCounter').textContent = counter ?? '—';
   $('#kCounterL').textContent = m?.capsule_counter != null ? 'capsules on counter' : 'machine counter';
 }
 
+let kLastToday = null;
 function renderKioskUsage() {
   if (!KIOSK || !USAGE) return;
   const u = USAGE, hub = STATE?.hub || {};
   $('#kToday').textContent = u.today;
+  if (kLastToday != null && u.today > kLastToday && !RM) restartClass($('#kToday'), 'pop', 700);
+  kLastToday = u.today;
   $('#kTodayUnit').textContent = u.today === 1 ? 'cup' : 'cups';
   $('#kStatsTitle').textContent = `Last ${u.days} days`;
   $('#kWeek').textContent = u.last_7_days;
@@ -683,15 +1367,18 @@ function tickKiosk() {
   const now = new Date();
   $('#kClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   $('#kDate').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-  $('#kLive').innerHTML = LIVE ? `<span class="dot live"></span><span>Live</span>` : `<span class="dot warning"></span><span>Reconnecting…</span>`;
+  $('#kLive').innerHTML = liveChip();
   if (USAGE) {
     const last = (USAGE.recent || []).find(e => e.kind === 'brew');
     $('#kLastCup').textContent = USAGE.last_brew_ts ? `Last cup ${ago(USAGE.last_brew_ts)}${last?.detail ? ' · ' + pretty(last.detail) : ''}` : '';
-    $('#kRecent').innerHTML = (USAGE.recent || []).slice(0, 8).map(e =>
-      `<li><span>${KIND[e.kind] || '•'} ${esc(e.kind === 'brew' ? pretty(e.detail) : pretty(e.kind))}</span><span>${new Date(e.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></li>`).join('')
+    const ul = $('#kRecent'), wrap = $('#kRecentWrap');
+    ul.innerHTML = (USAGE.recent || []).slice(0, 8).map(e =>
+      `<li><span>${icon(KIND[e.kind] || 'i-info')}${esc(e.kind === 'brew' ? pretty(e.detail) : pretty(e.kind))}</span><span>${new Date(e.ts * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span></li>`).join('')
       || '<li><span class="na">Nothing yet today</span></li>';
-    const ul = $('#kRecent'), card = ul.closest('.card');   // keep only the rows that fit
-    while (ul.children.length > 1 && ul.getBoundingClientRect().bottom > card.getBoundingClientRect().bottom - 8) ul.lastChild.remove();
+    wrap.hidden = false;   // keep only the rows that fit inside the machine card
+    const card = $('#kStatusCard').getBoundingClientRect();
+    while (ul.children.length > 1 && ul.getBoundingClientRect().bottom > card.bottom - 12) ul.lastChild.remove();
+    if (ul.getBoundingClientRect().bottom > card.bottom - 4) wrap.hidden = true;
   }
   // night dimming (23:00–06:00) and a slow 2px drift against burn-in on always-on screens
   const h = now.getHours(), k = $('#kiosk');
@@ -701,9 +1388,14 @@ function tickKiosk() {
 }
 
 // ---------------------------------------------------------------- live data (Server-Sent Events)
-let LIVE = false, ES = null, lastMsg = 0;
-function applyState(s) { STATE = s; lastMsg = Date.now(); renderHeader(); renderControls(); renderKioskState(); }
-function applyUsage(u) { USAGE = u; lastMsg = Date.now(); renderUsage(); renderControls(); renderKioskUsage(); }
+let LIVE = false, ES = null, lastMsg = 0, lastLogged = null;
+function applyState(s) { STATE = s; lastMsg = Date.now(); renderHeader(); renderControls(); renderKioskState(); setMood(); }
+function applyUsage(u) {
+  const grew = lastLogged != null && u.all_time_logged > lastLogged;
+  lastLogged = u.all_time_logged;
+  USAGE = u; lastMsg = Date.now(); renderUsage(); renderControls(); renderHeroUsage(); renderKioskUsage();
+  if (grew) { if (B.mood === 'brewing') B.pending = true; else celebrate(u.today); }   // a new cup: party (after the pour)
+}
 
 function connectStream() {
   if (ES) ES.close();
@@ -724,6 +1416,7 @@ async function refresh() {  // one-shot fetch: used after actions and as a safet
 function tickUpdated() {
   const el = $('#updated');
   if (el && STATE?.updated_at) el.textContent = `updated ${ago(STATE.updated_at)}`;
+  if (!KIOSK && USAGE) $('#hLast').textContent = USAGE.last_brew_ts ? ago(USAGE.last_brew_ts) : 'none yet';
 }
 
 // ---------------------------------------------------------------- actions
@@ -741,6 +1434,7 @@ $$('[data-maint]').forEach(b => b.onclick = () => act(() => api('/api/maintenanc
 $('#tableToggle').onclick = () => { const t = $('#perDayTable'), c = $('#perDayChart'); t.hidden = !t.hidden; c.hidden = !t.hidden; $('#tableToggle').textContent = t.hidden ? 'Show table' : 'Show chart'; if (t.hidden) renderUsage(); };
 let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { renderUsage(); renderKioskUsage(); }, 120); });
 
+renderHeader(); setMood();
 connectStream();
 setInterval(() => { tickKiosk(); tickUpdated(); }, 1000);
 // safety net: if the stream has been silent for 45 s (proxy buffering, sleep/wake), fetch and reconnect
