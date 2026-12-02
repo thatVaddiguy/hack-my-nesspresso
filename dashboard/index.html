@@ -1,0 +1,554 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nespresso Hub</title>
+<style>
+:root {
+  color-scheme: light;
+  --page: #f6f4f1; --surface-1: #ffffff; --surface-2: #f1eeea; --border: #e4dfd8;
+  --text-primary: #191919; --text-secondary: #666666; --grid: #e7e7e7;
+  --accent: #8a5a2b; --accent-ink: #ffffff;
+  --series-1: #257de0;
+  --seq-0: #f1f4f8; --seq-1: #cce3fd; --seq-2: #9dc8f7; --seq-3: #6aabf1; --seq-4: #338ced; --seq-5: #2370cd; --seq-6: #0f4a96;
+  --good: #0aac23; --warning: #fbb315; --serious: #f18a59; --critical: #dc3c3d; --info: #257de0;
+  --radius: 14px;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --page: #0b0b0b; --surface-1: #191919; --surface-2: #222120; --border: #303030;
+    --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030;
+    --accent: #d09a62; --accent-ink: #191919;
+    --series-1: #338ced;
+    --seq-0: #222222; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
+    --info: #338ced;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #0b0b0b; --surface-1: #191919; --surface-2: #222120; --border: #303030;
+  --text-primary: #efefef; --text-secondary: #9c9c9c; --grid: #303030;
+  --accent: #d09a62; --accent-ink: #191919;
+  --series-1: #338ced;
+  --seq-0: #222222; --seq-1: #0e3d7e; --seq-2: #1757ac; --seq-3: #2370cd; --seq-4: #338ced; --seq-5: #6aabf1; --seq-6: #b6d5f8;
+  --info: #338ced;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--page); color: var(--text-primary);
+  font: 15px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+header { display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+  padding: 18px max(16px, calc((100vw - 1180px) / 2)); border-bottom: 1px solid var(--border); background: var(--surface-1); }
+header h1 { font-size: 19px; margin: 0; letter-spacing: -.01em; }
+header .sub { color: var(--text-secondary); font-size: 13px; }
+.spacer { flex: 1; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 99px;
+  background: var(--surface-2); font-size: 13px; border: 1px solid var(--border); white-space: nowrap; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-secondary); }
+.dot.good { background: var(--good); } .dot.warning { background: var(--warning); } .dot.critical { background: var(--critical); }
+nav.tabs { display: flex; gap: 4px; padding: 0 max(16px, calc((100vw - 1180px) / 2)); background: var(--surface-1);
+  border-bottom: 1px solid var(--border); }
+nav.tabs button { all: unset; cursor: pointer; padding: 12px 14px; color: var(--text-secondary); font-weight: 550;
+  border-bottom: 2px solid transparent; }
+nav.tabs button[aria-selected="true"] { color: var(--text-primary); border-color: var(--accent); }
+nav.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; border-radius: 6px; }
+main { max-width: 1180px; margin: 0 auto; padding: 20px 16px 60px; }
+.banner { background: var(--surface-2); border: 1px dashed var(--border); border-radius: 10px; padding: 10px 14px;
+  font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; }
+.grid { display: grid; gap: 16px; }
+.kpis { grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.two { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px; min-width: 0; }
+.card h2 { font-size: 15px; margin: 0 0 2px; }
+.card .desc { color: var(--text-secondary); font-size: 13px; margin: 0 0 12px; }
+.kpi .label { color: var(--text-secondary); font-size: 13px; }
+.kpi .value { font-size: 30px; font-weight: 650; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .foot { color: var(--text-secondary); font-size: 12px; }
+.row-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }
+.row-head .spacer { flex: 1; }
+.seg { display: inline-flex; background: var(--surface-2); border-radius: 9px; padding: 3px; gap: 2px; border: 1px solid var(--border); }
+.seg button { all: unset; cursor: pointer; padding: 5px 11px; border-radius: 7px; font-size: 13px; color: var(--text-secondary); }
+.seg button[aria-pressed="true"] { background: var(--surface-1); color: var(--text-primary); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg text { fill: var(--text-secondary); font-size: 11px; font-family: inherit; }
+.chart { position: relative; width: 100%; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface-1); border: 1px solid var(--border);
+  border-radius: 8px; padding: 6px 9px; font-size: 12px; box-shadow: 0 4px 14px rgb(0 0 0 / .14); white-space: nowrap;
+  opacity: 0; transition: opacity .08s; z-index: 5; }
+.tooltip b { font-variant-numeric: tabular-nums; }
+.link { all: unset; cursor: pointer; color: var(--text-secondary); font-size: 12px; text-decoration: underline; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+td, th { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--border); }
+th { color: var(--text-secondary); font-weight: 500; }
+.meter { height: 10px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--border); }
+.meter > div { height: 100%; border-radius: 99px; background: var(--series-1); }
+.meter.warning > div { background: var(--warning); } .meter.critical > div { background: var(--critical); }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 13px; }
+.kv dt { color: var(--text-secondary); } .kv dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.alerts { display: flex; flex-direction: column; gap: 8px; }
+.alert { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: 14px; }
+.alert .ico { width: 20px; height: 20px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; }
+.alert.critical .ico { background: var(--critical); } .alert.warning .ico { background: var(--warning); color: #0b0b0b; }
+.alert.info .ico { background: var(--info); } .alert.good .ico { background: var(--good); }
+.alert small { display: block; color: var(--text-secondary); font-size: 13px; }
+.control { padding: 12px 0; border-top: 1px solid var(--border); }
+.control:first-of-type { border-top: 0; padding-top: 4px; }
+.control label, .control .lbl { display: flex; justify-content: space-between; gap: 12px; font-weight: 550; font-size: 14px; margin-bottom: 8px; }
+.control .val { color: var(--text-secondary); font-weight: 500; font-variant-numeric: tabular-nums; }
+.control .help { color: var(--text-secondary); font-size: 12px; margin-top: 6px; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+input[type=number] { width: 110px; padding: 6px 8px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-1); color: var(--text-primary); font: inherit; }
+.ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--text-secondary); padding: 0 2px; }
+.btn { all: unset; cursor: pointer; padding: 8px 14px; border-radius: 9px; font-weight: 600; font-size: 14px;
+  background: var(--accent); color: var(--accent-ink); text-align: center; }
+.btn.ghost { background: var(--surface-2); color: var(--text-primary); border: 1px solid var(--border); }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.btns { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+.recipe { all: unset; cursor: pointer; border: 1px solid var(--border); border-radius: 10px; padding: 10px; text-align: center; font-size: 13px; background: var(--surface-2); }
+.recipe[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); background: var(--surface-1); }
+.recipe:disabled { opacity: .4; cursor: not-allowed; }
+.recipe .ml { display: block; color: var(--text-secondary); font-size: 11px; }
+.na { color: var(--text-secondary); font-size: 12px; font-style: italic; }
+ul.plain { margin: 0; padding-left: 18px; color: var(--text-secondary); font-size: 13px; }
+ul.plain li { margin: 4px 0; } ul.plain b { color: var(--text-primary); font-weight: 550; }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--text-primary); color: var(--page);
+  padding: 9px 16px; border-radius: 10px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100vw - 32px); }
+.legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-secondary); }
+.legend i { width: 14px; height: 10px; border-radius: 2px; display: inline-block; }
+[hidden] { display: none !important; }
+@media (min-width: 1100px) { .wide { grid-column: span 2; } }
+@media (max-width: 520px) { .kpi .value { font-size: 24px; } .two { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>☕ Nespresso Hub</h1>
+    <div class="sub" id="machineName">Connecting…</div>
+  </div>
+  <div class="spacer"></div>
+  <span class="chip" id="connChip"><span class="dot"></span><span>—</span></span>
+  <span class="chip" id="stateChip"><span class="dot"></span><span>—</span></span>
+  <button class="chip" id="themeBtn" style="cursor:pointer" aria-label="Toggle theme">◐</button>
+</header>
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-tab="usage">Usage</button>
+  <button role="tab" aria-selected="false" data-tab="controls">Controls &amp; settings</button>
+</nav>
+
+<main>
+  <div class="banner" id="demoBanner" hidden>Demo mode: a simulated Expert with 60 days of generated history. Start the hub with <code>--address</code> to use your real machine.</div>
+
+  <!-- ===================================================== USAGE -->
+  <section id="tab-usage" role="tabpanel">
+    <div class="row-head" style="margin-bottom:12px">
+      <h2 style="margin:0;font-size:17px">Your coffee</h2>
+      <div class="spacer"></div>
+      <div class="seg" id="rangeSeg">
+        <button data-days="7">7d</button><button data-days="30" aria-pressed="true">30d</button><button data-days="90">90d</button>
+      </div>
+    </div>
+    <div class="grid kpis" id="kpis"></div>
+
+    <div class="grid two" style="margin-top:16px">
+      <div class="card" style="grid-column: 1 / -1">
+        <div class="row-head"><h2>Cups per day</h2><div class="spacer"></div><button class="link" id="tableToggle">Show table</button></div>
+        <p class="desc" id="perDayDesc">Every brew the hub sees, including ones started at the machine.</p>
+        <div class="chart" id="perDayChart"></div>
+        <div id="perDayTable" hidden></div>
+      </div>
+      <div class="card wide">
+        <h2>When you drink</h2>
+        <p class="desc">Cups by weekday and hour.</p>
+        <div class="chart" id="heatChart"></div>
+        <div class="legend" id="heatLegend" style="margin-top:8px"></div>
+      </div>
+      <div class="card">
+        <h2>What you brew</h2>
+        <p class="desc">“At machine” = started with the machine's own buttons, so the recipe isn't known.</p>
+        <div class="chart" id="recipeChart"></div>
+      </div>
+      <div class="card">
+        <h2>Maintenance</h2>
+        <p class="desc">From the machine's status flags plus the hub's event log.</p>
+        <div id="maint"></div>
+      </div>
+      <div class="card wide">
+        <h2>Machine</h2>
+        <p class="desc">Read over Bluetooth.</p>
+        <dl class="kv" id="machineInfo"></dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================== CONTROLS -->
+  <section id="tab-controls" role="tabpanel" hidden>
+    <div class="grid two">
+      <div class="card">
+        <h2>Status &amp; alerts</h2>
+        <p class="desc">Live from the machine (notify + poll).</p>
+        <div class="alerts" id="alerts"></div>
+      </div>
+      <div class="card">
+        <h2>Improve your Nespresso</h2>
+        <p class="desc">Based on your machine state and usage.</p>
+        <div class="alerts" id="tips"></div>
+      </div>
+
+      <div class="card">
+        <h2>Brew remotely</h2>
+        <p class="desc" id="brewDesc">Put a capsule in and a cup under the spout first.</p>
+        <div class="control">
+          <div class="lbl">Recipe</div>
+          <div class="recipes" id="recipes"></div>
+        </div>
+        <div class="control">
+          <div class="lbl">Temperature <span class="val" id="tempNote"></span></div>
+          <div class="seg" id="tempSeg">
+            <button data-t="low">Low</button><button data-t="medium" aria-pressed="true">Medium</button><button data-t="high">High</button>
+          </div>
+        </div>
+        <div class="control btns">
+          <button class="btn" id="brewBtn">Brew</button>
+          <button class="btn ghost" id="stopBtn">Stop</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Custom recipe</h2>
+        <p class="desc" id="customDesc">Coffee volume then hot water, in one go (Expert only).</p>
+        <div class="control">
+          <label for="coffeeMl">Coffee <span class="val" id="coffeeMlV"></span></label>
+          <input type="range" id="coffeeMl" min="15" max="300" step="5" value="40">
+          <div class="ticks"><span>15 ml</span><span>Ristretto 25</span><span>Espresso 40</span><span>Lungo 110</span><span>300</span></div>
+        </div>
+        <div class="control">
+          <label for="waterMl">Hot water <span class="val" id="waterMlV"></span></label>
+          <input type="range" id="waterMl" min="0" max="300" step="5" value="0">
+          <div class="ticks"><span>0</span><span>Americano ≈ 150</span><span>300 ml</span></div>
+        </div>
+        <div class="control btns"><button class="btn" id="customBtn">Brew custom</button></div>
+      </div>
+
+      <div class="card">
+        <h2>Machine settings</h2>
+        <p class="desc">Written to the machine over Bluetooth.</p>
+        <div class="control" id="hardnessCtl">
+          <label for="hardness">Water hardness <span class="val" id="hardnessV"></span></label>
+          <input type="range" id="hardness" min="0" max="4" step="1" value="2">
+          <div class="ticks"><span>0 very soft</span><span>2</span><span>4 very hard</span></div>
+          <div class="help">Dip the test strip from the box in tap water; count the red squares. This sets how soon the descaling alert fires.</div>
+          <div class="btns" style="margin-top:10px"><button class="btn" id="hardnessBtn">Apply</button></div>
+        </div>
+        <div class="control" id="counterCtl">
+          <div class="lbl">Capsule counter <span class="val" id="counterV"></span></div>
+          <div class="btns">
+            <input type="number" id="counterIn" min="0" max="1000" aria-label="Capsule counter value">
+            <button class="btn ghost" id="counterBtn">Set</button>
+            <button class="btn ghost" id="counterReset">Reset to 0</button>
+          </div>
+          <div class="help">Set it to the number of capsules you just bought to track stock.</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Hub settings</h2>
+        <p class="desc">Stored by the hub, not the machine.</p>
+        <div class="control">
+          <label for="poll">Poll interval <span class="val" id="pollV"></span></label>
+          <input type="range" id="poll" min="5" max="300" step="5">
+          <div class="help">Shorter = brews caught faster, slightly more Bluetooth traffic.</div>
+        </div>
+        <div class="control">
+          <label for="descaleEvery">Descale reminder every <span class="val" id="descaleEveryV"></span></label>
+          <input type="range" id="descaleEvery" min="100" max="1000" step="25">
+        </div>
+        <div class="control">
+          <label for="price">Price per capsule <span class="val" id="priceV"></span></label>
+          <input type="range" id="price" min="0.3" max="1.6" step="0.05">
+        </div>
+        <div class="control btns">
+          <button class="btn" id="hubSave">Save</button>
+          <span class="na">Log manually:</span>
+          <button class="btn ghost" data-maint="descale">I descaled</button>
+        </div>
+      </div>
+
+      <div class="card" style="grid-column: 1 / -1">
+        <h2>Not changeable over the connection</h2>
+        <p class="desc">Set these on the machine itself or in the Nespresso app.</p>
+        <ul class="plain">
+          <li><b>Auto power-off / standby delay</b>: the bytes exist (machineAPOTime) but no write format is documented. Set it on the machine (Expert: settings menu; Vertuo: button sequence in the manual).</li>
+          <li><b>Default cup volumes per button</b>: programmed by holding the button while brewing. On Vertuo the barcode on the capsule sets the volume.</li>
+          <li><b>Starting descaling</b>: started on the machine. The Nespresso app sends it via the cloud, not Bluetooth. The hub detects and logs it.</li>
+          <li><b>Wi-Fi credentials / firmware updates</b>: the Bluetooth Wi-Fi setup sends the password in clear text. Use the official app.</li>
+          <li><b>Remote brew on Vertuo Pop / Creatista / Lattissima</b>: the brew frame is rejected; these are monitor-only.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+let STATE = null, USAGE = null, DAYS = 30, RECIPE = 'espresso', TEMP = 'medium';
+const RECIPES = [
+  ['ristretto', 'Ristretto', '25 ml'], ['espresso', 'Espresso', '40 ml'], ['lungo', 'Lungo', '110 ml'],
+  ['americano', 'Americano', 'coffee + water'], ['hot_water', 'Hot water', 'no capsule'],
+];
+const PRETTY = { at_machine: 'At machine', hot_water: 'Hot water', custom: 'Custom' };
+const pretty = s => PRETTY[s] || (s ? s.replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '—');
+const fmtH = h => h == null ? '—' : `${String(Math.floor(h)).padStart(2, '0')}:${String(Math.round((h % 1) * 60)).padStart(2, '0')}`;
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ---------------------------------------------------------------- theme
+(() => {
+  let t = null; try { t = localStorage.getItem('theme'); } catch {}
+  if (t) document.documentElement.dataset.theme = t;
+  $('#themeBtn').onclick = () => {
+    const dark = matchMedia('(prefers-color-scheme: dark)').matches;
+    const cur = document.documentElement.dataset.theme || (dark ? 'dark' : 'light');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.dataset.theme = next;
+    try { localStorage.setItem('theme', next); } catch {}
+    renderUsage();
+  };
+})();
+
+// ---------------------------------------------------------------- tabs
+$$('nav.tabs button').forEach(b => b.onclick = () => {
+  $$('nav.tabs button').forEach(x => x.setAttribute('aria-selected', x === b));
+  $$('section[role=tabpanel]').forEach(s => s.hidden = s.id !== 'tab-' + b.dataset.tab);
+  if (b.dataset.tab === 'usage') renderUsage();
+});
+
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.opacity = 1; clearTimeout(t._h); t._h = setTimeout(() => t.style.opacity = 0, 2600); }
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? {} : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.detail ? (typeof j.detail === 'string' ? j.detail : JSON.stringify(j.detail)) : r.statusText);
+  return j;
+}
+
+// ---------------------------------------------------------------- charts
+function tooltip(host) {
+  let t = host.querySelector('.tooltip');
+  if (!t) { t = document.createElement('div'); t.className = 'tooltip'; host.appendChild(t); }
+  return {
+    show(html, x, y) {
+      t.innerHTML = html; t.style.opacity = 1;
+      const w = t.offsetWidth, hw = host.clientWidth;
+      t.style.left = Math.max(0, Math.min(hw - w, x - w / 2)) + 'px'; t.style.top = (y - t.offsetHeight - 10) + 'px';
+    },
+    hide() { t.style.opacity = 0; },
+  };
+}
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+function niceMax(v) { if (v <= 4) return 4; const p = 10 ** Math.floor(Math.log10(v)); return Math.ceil(v / p * 2) / 2 * p; }
+// bar with 4px rounded top, square base on the baseline
+function barPath(x, y, w, h) { const r = Math.min(4, w / 2, h); return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`; }
+
+function perDayChart(el, rows) {
+  const W = el.clientWidth || 600, H = 210, m = { t: 10, r: 6, b: 24, l: 28 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const max = niceMax(Math.max(1, ...rows.map(r => r.cups)));
+  const step = iw / rows.length, bw = Math.max(2, step - 2);
+  const y = v => m.t + ih - v / max * ih;
+  const ticks = [0, max / 2, max];
+  const every = Math.ceil(rows.length / Math.max(2, Math.floor(iw / 62)));
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Cups per day bar chart">`;
+  ticks.forEach(t => s += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(t)}" y2="${y(t)}" stroke="${css('--grid')}" stroke-width="1"/><text x="${m.l - 6}" y="${y(t) + 4}" text-anchor="end">${t}</text>`);
+  rows.forEach((r, i) => {
+    const x = m.l + i * step + 1, h = ih - (y(r.cups) - m.t);
+    if (r.cups > 0) s += `<path d="${barPath(x, y(r.cups), bw, h)}" fill="${css('--series-1')}"/>`;
+    s += `<rect class="hit" data-i="${i}" x="${m.l + i * step}" y="${m.t}" width="${step}" height="${ih}" fill="transparent"/>`;
+    if (i % every === 0) { const d = new Date(r.date + 'T12:00'); s += `<text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle">${d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`; }
+  });
+  el.innerHTML = s + '</svg>';
+  const tt = tooltip(el);
+  el.querySelectorAll('.hit').forEach(h => {
+    h.onmouseenter = () => { const r = rows[h.dataset.i]; const d = new Date(r.date + 'T12:00');
+      h.setAttribute('fill', css('--grid')); h.setAttribute('fill-opacity', .5);
+      tt.show(`${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}<br><b>${r.cups}</b> cup${r.cups === 1 ? '' : 's'}`, +h.getAttribute('x') + step / 2, y(r.cups)); };
+    h.onmouseleave = () => { h.setAttribute('fill', 'transparent'); tt.hide(); };
+  });
+  el.onmouseleave = () => tt.hide();
+}
+
+function heatChart(el, cells) {
+  const W = el.clientWidth || 400, days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const m = { t: 4, r: 4, b: 20, l: 34 }, cw = (W - m.l - m.r) / 24, ch = Math.min(22, Math.max(14, cw * 1.1));
+  const H = m.t + ch * 7 + m.b;
+  const grid = {}; let max = 0;
+  cells.forEach(c => { grid[c.weekday + '-' + c.hour] = c.cups; max = Math.max(max, c.cups); });
+  const steps = ['--seq-0', '--seq-1', '--seq-2', '--seq-3', '--seq-4', '--seq-5', '--seq-6'].map(css);
+  const color = v => v === 0 ? steps[0] : steps[Math.min(6, 1 + Math.floor((v / max) * 5.999))];
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Heatmap of cups by weekday and hour">`;
+  days.forEach((d, wd) => {
+    s += `<text x="${m.l - 6}" y="${m.t + wd * ch + ch / 2 + 4}" text-anchor="end">${d}</text>`;
+    for (let h = 0; h < 24; h++) {
+      const v = grid[wd + '-' + h] || 0;
+      s += `<rect class="hc" data-v="${v}" data-wd="${wd}" data-h="${h}" x="${m.l + h * cw + 1}" y="${m.t + wd * ch + 1}" width="${cw - 2}" height="${ch - 2}" rx="3" fill="${color(v)}"/>`;
+    }
+  });
+  [0, 6, 12, 18, 23].forEach(h => s += `<text x="${m.l + h * cw + cw / 2}" y="${H - 5}" text-anchor="middle">${String(h).padStart(2, '0')}</text>`);
+  el.innerHTML = s + '</svg>';
+  const tt = tooltip(el);
+  el.querySelectorAll('.hc').forEach(r => {
+    r.onmouseenter = () => { r.setAttribute('stroke', css('--text-primary')); r.setAttribute('stroke-width', 1.5);
+      tt.show(`${days[r.dataset.wd]} ${String(r.dataset.h).padStart(2, '0')}:00–${String(+r.dataset.h + 1).padStart(2, '0')}:00<br><b>${r.dataset.v}</b> cups`, +r.getAttribute('x') + cw / 2, +r.getAttribute('y')); };
+    r.onmouseleave = () => { r.removeAttribute('stroke'); tt.hide(); };
+  });
+  $('#heatLegend').innerHTML = `<span>Fewer</span>${steps.map(c => `<i style="background:${c}"></i>`).join('')}<span>More (max ${max})</span>`;
+}
+
+function recipeChart(el, rows) {
+  if (!rows.length) { el.innerHTML = '<p class="na">No brews logged yet.</p>'; return; }
+  const W = el.clientWidth || 400, rh = 30, m = { l: 92, r: 74 }, H = rows.length * rh + 4;
+  const max = Math.max(...rows.map(r => r.cups)), total = rows.reduce((a, r) => a + r.cups, 0);
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Brews by recipe">`;
+  rows.forEach((r, i) => {
+    const w = Math.max(3, (W - m.l - m.r) * r.cups / max), y = i * rh + 6;
+    s += `<text x="${m.l - 8}" y="${y + 13}" text-anchor="end" style="fill:${css('--text-primary')};font-size:12px">${esc(pretty(r.recipe))}</text>`;
+    s += `<path d="M${m.l},${y}H${m.l + w - 4}Q${m.l + w},${y} ${m.l + w},${y + 4}V${y + 14}Q${m.l + w},${y + 18} ${m.l + w - 4},${y + 18}H${m.l}Z" fill="${css('--series-1')}"/>`;
+    s += `<text x="${m.l + w + 6}" y="${y + 13}">${r.cups} · ${Math.round(r.cups / total * 100)}%</text>`;
+  });
+  el.innerHTML = s + '</svg>';
+}
+
+// ---------------------------------------------------------------- render
+function kpi(label, value, foot) { return `<div class="card kpi"><div class="label">${label}</div><div class="value">${value}</div><div class="foot">${foot || '&nbsp;'}</div></div>`; }
+
+function renderUsage() {
+  if (!USAGE || $('#tab-usage').hidden) return;
+  const u = USAGE, m = STATE?.machine, hub = STATE?.hub || {};
+  const counter = m?.capsule_counter ?? m?.capsule_stock;
+  $('#kpis').innerHTML = [
+    kpi('Today', u.today, u.avg_first_cup_hour != null ? `first cup usually ${fmtH(u.avg_first_cup_hour)}` : ''),
+    kpi('Last 7 days', u.last_7_days, `${(u.last_7_days / 7).toFixed(1)} / day`),
+    kpi(`Avg / day · ${u.days}d`, u.avg_per_day.toFixed(1), u.peak_hour != null ? `peak hour ${String(u.peak_hour).padStart(2, '0')}:00` : ''),
+    kpi('Streak', `${u.streak_days}<span style="font-size:15px;font-weight:500"> days</span>`, 'with at least one cup'),
+    kpi('Machine counter', counter ?? '—', counter != null ? 'capsules (read from machine)' : 'not supported on this model'),
+    kpi('Est. spend / month', (u.avg_per_day * 30 * hub.capsule_price).toFixed(0), `at ${(+hub.capsule_price).toFixed(2)} per capsule`),
+  ].join('');
+  perDayChart($('#perDayChart'), u.per_day);
+  $('#perDayTable').innerHTML = `<table><thead><tr><th>Date</th><th>Cups</th></tr></thead><tbody>${u.per_day.slice().reverse().map(r => `<tr><td>${r.date}</td><td>${r.cups}</td></tr>`).join('')}</tbody></table>`;
+  heatChart($('#heatChart'), u.heatmap);
+  recipeChart($('#recipeChart'), u.recipes);
+
+  const every = hub.descale_every_cups || 300, since = u.cups_since_descale;
+  const pct = since == null ? 0 : Math.min(100, since / every * 100);
+  const cls = pct >= 100 || m?.status?.descaling_needed ? 'critical' : pct >= 80 ? 'warning' : '';
+  const last = u.last_descale_ts ? new Date(u.last_descale_ts * 1000) : null;
+  $('#maint').innerHTML = `
+    <div class="lbl" style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><span>Cups since descale</span><span class="val">${since ?? '—'} / ${every}</span></div>
+    <div class="meter ${cls}" role="meter" aria-valuenow="${since ?? 0}" aria-valuemax="${every}"><div style="width:${pct}%"></div></div>
+    <dl class="kv" style="margin-top:14px">
+      <dt>Last descale</dt><dd>${last ? `${last.toLocaleDateString()} (${Math.round((Date.now() - last) / 864e5)} days ago)` : 'not logged yet'}</dd>
+      <dt>Machine says descale</dt><dd>${m?.status?.descaling_needed ? '⚠ yes' : 'no'}</dd>
+      <dt>Tank-empty alerts</dt><dd>${u.tank_empty_events} in ${u.days} days</dd>
+      <dt>Container-full alerts</dt><dd>${u.container_full_events} in ${u.days} days</dd>
+      <dt>Brews logged (all time)</dt><dd>${u.all_time_logged}</dd>
+    </dl>`;
+  const i = m?.info || {};
+  const rows = [['Model', m?.model], ['Serial', m?.serial], ['Bluetooth address', m?.address], ['MAC', i.mac],
+    ['Firmware', i.firmware], ['Connectivity fw', i.connectivity], ['Hardware', i.hardware], ['Bootloader', i.bootloader],
+    ['Pairing', m?.status?.pairing], ['Water hardness', m?.water_hardness != null ? STATE.water_hardness_levels[m.water_hardness] : null],
+    ['Raw status', m?.status?.raw]];
+  $('#machineInfo').innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${esc(v ?? '—')}</dd>`).join('');
+}
+
+function alertRow(level, title, body) {
+  const ico = { critical: '!', warning: '!', info: 'i', good: '✓' }[level] || 'i';
+  return `<div class="alert ${level}"><span class="ico" aria-hidden="true">${ico}</span><div><b>${esc(title)}</b>${body ? `<small>${esc(body)}</small>` : ''}</div></div>`;
+}
+
+let controlsInit = false;
+function renderControls() {
+  const m = STATE?.machine, caps = m?.capabilities || {}, st = m?.status || {};
+  // alerts
+  const a = (st.alerts || []).map(x => alertRow(/descal|error/i.test(x) ? 'critical' : 'warning', x));
+  $('#alerts').innerHTML = (a.length ? a.join('') : alertRow('good', 'All good', `State: ${pretty(st.state)}`))
+    + (STATE.error ? alertRow('critical', 'Connection problem', STATE.error) : '');
+  $('#tips').innerHTML = (USAGE?.recommendations || []).map(t => alertRow(t.level, t.title, t.body)).join('');
+
+  // brew
+  const supported = caps.recipes || [];
+  $('#recipes').innerHTML = RECIPES.map(([k, n, ml]) => `<button class="recipe" data-r="${k}" aria-pressed="${k === RECIPE}" ${caps.brew_over_ble && supported.includes(k) ? '' : 'disabled'}>${n}<span class="ml">${ml}</span></button>`).join('');
+  $$('#recipes .recipe').forEach(b => b.onclick = () => { RECIPE = b.dataset.r; $$('#recipes .recipe').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+  $$('#tempSeg button').forEach(b => b.disabled = !caps.temperature);
+  $('#tempNote').textContent = caps.temperature ? '' : 'not adjustable on this model';
+  $('#brewBtn').disabled = $('#stopBtn').disabled = !caps.brew_over_ble;
+  $('#brewDesc').textContent = caps.brew_over_ble ? 'Put a capsule in and a cup under the spout first.' : `${m?.model || 'This model'} doesn't accept brew commands over Bluetooth.`;
+  $('#customBtn').disabled = !caps.custom_recipe;
+  $('#coffeeMl').disabled = $('#waterMl').disabled = !caps.custom_recipe;
+  $('#customDesc').textContent = caps.custom_recipe ? 'Coffee volume, then hot water, in one go.' : 'Custom recipes are only available on the Expert.';
+
+  // settings
+  $('#hardnessCtl').hidden = !caps.water_hardness;
+  $('#counterCtl').hidden = !caps.capsule_counter;
+  $('#counterV').textContent = m?.capsule_counter ?? '—';
+  if (!controlsInit && STATE) {
+    controlsInit = true;
+    if (m?.water_hardness != null) $('#hardness').value = m.water_hardness;
+    const h = STATE.hub; $('#poll').value = h.poll_seconds; $('#descaleEvery').value = h.descale_every_cups; $('#price').value = h.capsule_price;
+    $('#counterIn').value = m?.capsule_counter ?? 0;
+  }
+  updateLabels();
+}
+
+function updateLabels() {
+  const lv = STATE?.water_hardness_levels || {};
+  $('#hardnessV').textContent = lv[$('#hardness').value] || $('#hardness').value;
+  $('#coffeeMlV').textContent = $('#coffeeMl').value + ' ml';
+  $('#waterMlV').textContent = $('#waterMl').value + ' ml';
+  $('#pollV').textContent = $('#poll').value + ' s';
+  $('#descaleEveryV').textContent = $('#descaleEvery').value + ' cups';
+  $('#priceV').textContent = (+$('#price').value).toFixed(2);
+}
+$$('input[type=range]').forEach(i => i.oninput = updateLabels);
+
+function renderHeader() {
+  const s = STATE, m = s?.machine;
+  $('#demoBanner').hidden = !s?.demo;
+  $('#machineName').textContent = m ? `${m.model} · ${m.serial || m.address}` : 'No machine yet';
+  $('#connChip').innerHTML = `<span class="dot ${s?.connected ? 'good' : 'critical'}"></span><span>${s?.connected ? (s.demo ? 'Simulated' : 'Bluetooth connected') : 'Disconnected'}</span>`;
+  const st = m?.status, lvl = !st ? '' : st.alerts?.length ? 'warning' : st.state === 'ready' || st.state === 'brewing' ? 'good' : '';
+  $('#stateChip').innerHTML = `<span class="dot ${lvl}"></span><span>${st ? pretty(st.state) : '—'}</span>`;
+}
+
+async function refresh(full) {
+  try {
+    STATE = await api('/api/state');
+    if (full) USAGE = await api('/api/usage?days=' + DAYS);
+    renderHeader(); renderControls(); if (full) renderUsage();
+  } catch (e) { $('#machineName').textContent = 'Hub unreachable: ' + e.message; }
+}
+
+// ---------------------------------------------------------------- actions
+async function act(fn, ok) { try { await fn(); toast(ok); await refresh(true); } catch (e) { toast('⚠ ' + e.message); } }
+$$('#rangeSeg button').forEach(b => b.onclick = async () => { DAYS = +b.dataset.days; $$('#rangeSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); await refresh(true); });
+$$('#tempSeg button').forEach(b => b.onclick = () => { TEMP = b.dataset.t; $$('#tempSeg button').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+$('#brewBtn').onclick = () => act(() => api('/api/brew', { recipe: RECIPE, temperature: TEMP }), `Brewing ${pretty(RECIPE)}…`);
+$('#stopBtn').onclick = () => act(() => api('/api/stop', {}), 'Stop sent');
+$('#customBtn').onclick = () => act(() => api('/api/brew/custom', { coffee_ml: +$('#coffeeMl').value, water_ml: +$('#waterMl').value, temperature: TEMP }), 'Brewing custom recipe…');
+$('#hardnessBtn').onclick = () => act(() => api('/api/settings/water_hardness', { level: +$('#hardness').value }), 'Water hardness updated');
+$('#counterBtn').onclick = () => act(() => api('/api/settings/capsule_counter', { count: +$('#counterIn').value }), 'Capsule counter set');
+$('#counterReset').onclick = () => { $('#counterIn').value = 0; $('#counterBtn').onclick(); };
+$('#hubSave').onclick = () => act(() => api('/api/hub', { poll_seconds: +$('#poll').value, descale_every_cups: +$('#descaleEvery').value, capsule_price: +$('#price').value }), 'Hub settings saved');
+$$('[data-maint]').forEach(b => b.onclick = () => act(() => api('/api/maintenance/' + b.dataset.maint, {}), 'Logged'));
+$('#tableToggle').onclick = () => { const t = $('#perDayTable'), c = $('#perDayChart'); t.hidden = !t.hidden; c.hidden = !t.hidden; $('#tableToggle').textContent = t.hidden ? 'Show table' : 'Show chart'; if (t.hidden) renderUsage(); };
+let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(renderUsage, 120); });
+
+refresh(true);
+setInterval(() => refresh(false), 3000);
+setInterval(() => refresh(true), 30000);
+</script>
+</body>
+</html>
