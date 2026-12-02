@@ -1,0 +1,76 @@
+# Optional sidecars for Nespresso Hub. Use together with the main compose file:
+#
+#   docker compose -f docker-compose.yml -f extensions/docker-compose.extensions.yml up -d --build
+#
+# Every service uses host networking (like the hub) and reaches the hub at 127.0.0.1:8077.
+# Enable only what you want: `... up -d notifier metrics`. Secrets go in .env, never in this file.
+x-ext: &ext
+  build:
+    context: .
+    dockerfile: extensions/Dockerfile
+  image: nespresso-hub-extensions:latest
+  restart: unless-stopped
+  network_mode: host
+  depends_on: [nespresso-hub]
+  logging:
+    driver: json-file
+    options: { max-size: "2m", max-file: "2" }
+
+services:
+  notifier:
+    <<: *ext
+    command: python -m extensions.notifier --hub http://127.0.0.1:8077
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      NESPRESSO_HUB_TOKEN: ${NESPRESSO_HUB_TOKEN:-}
+      NOTIFY_BACKENDS: ${NOTIFY_BACKENDS:-console}       # e.g. "ntfy telegram"
+      NOTIFY_QUIET_HOURS: ${NOTIFY_QUIET_HOURS:-22:00-07:00}
+      NTFY_SERVER: ${NTFY_SERVER:-https://ntfy.sh}
+      NTFY_TOPIC: ${NTFY_TOPIC:-}
+      NTFY_TOKEN: ${NTFY_TOKEN:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:-}
+
+  mqtt-bridge:
+    <<: *ext
+    command: python -m extensions.mqtt_bridge --hub http://127.0.0.1:8077
+    environment:
+      NESPRESSO_HUB_TOKEN: ${NESPRESSO_HUB_TOKEN:-}
+      MQTT_HOST: ${MQTT_HOST:-127.0.0.1}
+      MQTT_PORT: ${MQTT_PORT:-1883}
+      MQTT_USERNAME: ${MQTT_USERNAME:-}
+      MQTT_PASSWORD: ${MQTT_PASSWORD:-}
+      MQTT_NODE_ID: ${MQTT_NODE_ID:-kitchen}
+      MQTT_BREW_BUTTONS: ${MQTT_BREW_BUTTONS:-0}        # 1 = brew buttons in HA (cup under the spout!)
+
+  metrics:
+    <<: *ext
+    command: python -m extensions.metrics --hub http://127.0.0.1:8077 --port 9877
+
+  inventory:
+    <<: *ext
+    command: python -m extensions.inventory --db /data/inventory.db follow --hub http://127.0.0.1:8077
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      NESPRESSO_HUB_TOKEN: ${NESPRESSO_HUB_TOKEN:-}
+    volumes: ["./data:/data"]
+
+  scheduler:
+    <<: *ext
+    # edit the schedule; arm it each evening: curl -XPOST -H "Authorization: Bearer $SCHEDULER_TOKEN" http://<pi>:8099/arm
+    command: python -m extensions.scheduler --state /data/scheduler.json run --hub http://127.0.0.1:8077 --http-port 8099
+    environment:
+      TZ: ${TZ:-Etc/UTC}
+      SCHEDULE: ${SCHEDULE:-07:05@weekdays=espresso}
+      SCHEDULER_TOKEN: ${SCHEDULER_TOKEN:-}
+      NESPRESSO_HUB_TOKEN: ${NESPRESSO_HUB_TOKEN:-}
+    volumes: ["./data:/data"]
+
+  auth-proxy:
+    <<: *ext
+    # Set HOST=127.0.0.1 for nespresso-hub (in .env) so the LAN can only reach the hub through this proxy.
+    command: python -m extensions.lan_auth --hub http://127.0.0.1:8077 --port 8078
+    environment:
+      NESPRESSO_HUB_PIN: ${NESPRESSO_HUB_PIN:-}
+      NESPRESSO_HUB_TOKEN: ${NESPRESSO_HUB_TOKEN:-}
+      NESPRESSO_HUB_AUTH_MODE: ${NESPRESSO_HUB_AUTH_MODE:-writes}
