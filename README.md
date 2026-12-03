@@ -18,6 +18,35 @@ What the machine exposes, and what you can change, per model: **[docs/PROTOCOL.m
 > Nespresso machines with Wi-Fi only talk to Nespresso's cloud; there is no known local Wi-Fi API.
 > All local data and control is over **Bluetooth LE**, so the Pi needs to be within ~5–10 m of the machine.
 
+## Look
+
+The dashboard stars a little coffee-machine character living in a pastel garden (a dusky "night garden"
+in dark mode). It reacts to the live machine state: it breathes and blinks when ready, shivers while
+heating, sticks its tongue out in concentration while pouring into a filling cup, pants when the water
+tank is empty, puffs its cheeks when the capsule container is full, scratches itself when it needs
+descaling, sleeps in a nightcap in power-save, slumps when offline and goes dizzy on an error. A new cup
+gets a hop and a burst of bean confetti. Tap it for a reaction. The state is always written out in text too.
+
+![The character in every mood](docs/screenshots/moods.png)
+
+| Main page (`/`) | Phone |
+|---|---|
+| ![Main page, light](docs/screenshots/home-light.png) | ![Phone, water tank empty](docs/screenshots/phone-light-thirsty.png) |
+| ![Main page, dark, Vertuo body brewing](docs/screenshots/home-dark-vertuo-brewing.png) | ![Phone, dark, asleep](docs/screenshots/phone-dark-asleep.png) |
+
+Wall display (`/kiosk`), 1920×1080, 1280×720, the 7" 800×480 screen and portrait:
+
+![Kiosk 1080p](docs/screenshots/kiosk-1920x1080.png)
+![Kiosk 720p, error mood](docs/screenshots/kiosk-1280x720-error.png)
+![Kiosk 800x480, brewing](docs/screenshots/kiosk-800x480-brewing.png)
+<img src="docs/screenshots/kiosk-portrait-vertuo.png" alt="Kiosk portrait, Vertuo body" width="360">
+
+**Preview any mood** without changing real data: add `?mock=` to either page, with `ready`, `heating`,
+`brewing`, `tank_empty`, `full`, `descale`, `asleep`, `offline`, `error`, `busy` or `celebrate`
+(e.g. `/kiosk?mock=brewing`). `?body=vertuo` or `?body=original` previews the other body shape, and
+`?theme=light|dark` forces a theme. Animations pause while the tab is hidden and turn off under the
+system "reduce motion" setting.
+
 ## Raspberry Pi: one command
 
 Raspberry Pi OS Bookworm **with desktop**, Pi 3/4/5 (any monitor, or the official touchscreen):
